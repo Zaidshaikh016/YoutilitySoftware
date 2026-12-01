@@ -20,7 +20,9 @@ function styles(dir: string): string[] {
         : [],
   );
 }
-const css = styles(".next/static").join("\n");
+const css = styles(`${process.env.NEXT_BUILD_DIR || ".next"}/static`).join(
+  "\n",
+);
 test.beforeEach(async ({ page }) => {
   await page.route("**/__platform-*", (r) =>
     r.fulfill({
@@ -53,7 +55,7 @@ test("visual editor updates the shared preview and keeps local publication disab
     .getByRole("button", { name: "Save draft", exact: true })
     .first()
     .click();
-  await expect(page.getByRole("status")).toContainText("memory");
+  await expect(page.locator(".admin-status")).toContainText("memory");
   await expect(
     page.getByRole("button", { name: "Publish changes" }),
   ).toBeDisabled();
@@ -93,4 +95,114 @@ test("tabs support keyboard navigation and cap matching approved reviews at six"
     "aria-selected",
     "true",
   );
+});
+for (const name of [
+  "Product showcase",
+  "Coming soon",
+  "Editorial story",
+  "Compact overview",
+]) {
+  test(`template ${name} creates an editable draft`, async ({ page }) => {
+    await page.goto("/__platform-admin");
+    await page
+      .getByRole("button", { name: "Page templates", exact: true })
+      .click();
+    const use = page.getByRole("button", { name: `Use ${name}`, exact: true });
+    await expect(use).toBeDisabled();
+    await page
+      .getByLabel("New page name", { exact: true })
+      .fill("Template test");
+    await use.click();
+    await expect(
+      page.getByLabel("Application name", { exact: true }),
+    ).toHaveValue("Template test");
+    await page
+      .getByLabel("Application name", { exact: true })
+      .fill("Customised template");
+    await expect(
+      page
+        .frameLocator('iframe[title="Live application preview"]')
+        .locator(".application-hero h2"),
+    ).toHaveText("Customised template");
+    await page
+      .getByRole("button", { name: "Save draft", exact: true })
+      .first()
+      .click();
+    await expect(page.locator(".admin-status")).toContainText("memory");
+    await expect(
+      page.getByRole("button", { name: "Publish changes", exact: true }),
+    ).toBeDisabled();
+  });
+}
+test("website preview includes public chrome and responsive viewport controls", async ({
+  page,
+}) => {
+  await page.goto("/__platform-admin");
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  const frame = page.frameLocator('iframe[title="Live application preview"]');
+  await expect(frame.locator(".site-header")).toBeVisible();
+  await expect(frame.locator(".site-footer")).toHaveCount(1);
+  await expect(
+    frame.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toBeVisible();
+  for (const [label, width] of [
+    ["Mobile", "390px"],
+    ["Tablet", "768px"],
+    ["Desktop", "1200px"],
+  ]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(
+      page.locator('iframe[title="Live application preview"]'),
+    ).toHaveCSS("width", width);
+  }
+  await frame
+    .getByRole("link", { name: "Youtility Software home" })
+    .first()
+    .click();
+  await expect(frame.locator(".application-hero h2")).toBeVisible();
+});
+
+test("admin screenshot carousel settings can be edited and saved", async ({
+  page,
+}) => {
+  await page.goto("/__platform-admin");
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Media", exact: true }).click();
+  await page
+    .getByLabel("Screenshot presentation", { exact: true })
+    .selectOption("store");
+  await page
+    .getByLabel("Screenshot aspect ratio", { exact: true })
+    .selectOption("16:9");
+  await page
+    .getByLabel("Show captions below screenshots", { exact: true })
+    .uncheck();
+  await page
+    .getByRole("button", { name: "Save draft", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".admin-status")).toContainText("memory");
+  await expect(
+    page.getByLabel("Screenshot presentation", { exact: true }),
+  ).toHaveValue("store");
+  await expect(
+    page.getByLabel("Screenshot aspect ratio", { exact: true }),
+  ).toHaveValue("16:9");
+});
+
+test("placeholder reviews are explicitly labelled in the private preview", async ({
+  page,
+}) => {
+  await page.goto("/__platform-samples");
+  await page.getByRole("tab", { name: "Reviews", exact: true }).click();
+  await expect(page.locator(".review-bubble")).toHaveCount(1);
+  await expect(page.locator(".review-bubble")).toContainText(
+    "Sample · not a customer review",
+  );
+  await expect(page.locator(".section-disclaimer")).toContainText(
+    "will not be published",
+  );
+  await expect(
+    page.locator('.review-rating svg[fill="currentColor"]'),
+  ).toHaveCount(5);
 });

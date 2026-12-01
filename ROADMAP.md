@@ -25,3 +25,38 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Media deletion checks current draft/published references. Historical versions contain JSON snapshots; do not delete assets required for historical restoration. No one-click historical rollback is exposed.
 - Notifications retry at most five times; confirmation delivery failure asks the visitor to resubmit. Scanner errors stay quarantined for operator recovery. Schedule maintenance externally after approval.
 - Full manual screen-reader audit, real-device Safari/Firefox checks, deployment Lighthouse and security review. Automated checks are evidence, not certification.
+
+- Completed: four reusable application-page templates, named draft creation, curated layouts/themes/section order, responsive template library and shared live preview. Arbitrary corporate-page routing and user-saved template libraries remain future work.
+
+- Completed: full browser regression teardown repair, isolated test builds, live Supabase template save/publish/privacy/conflict/cleanup verification, and full public page chrome in the responsive admin preview.
+
+- Completed: app-store artwork carousel with original/portrait/landscape proportions, optional captions, uncropped images, and shared admin/public preview settings. Existing content retains its prior gallery defaults.
+
+- Completed: consistent high-contrast black-and-white SVG tick badges on feature cards.
+
+- [x] Import Checkmate Google Play branding and six phone screenshots into the saved Supabase draft, with eight feature cards and private-only five-star review samples.
+- [x] Verify imported assets and carousel navigation in the authenticated admin live preview.
+
+- [x] Add neutral brand-colour theme preset, subtle page lighting and logo halo; save Checkmate blue/charcoal draft through the admin UI.
+
+- [x] Refine and publish Checkmate description; preserve paragraph breaks in shared public/admin rendering.
+
+- [x] Add editable install milestone, platform SVG download buttons and original-proportion store artwork.
+- [x] Owner confirmed youtilitysoftware.com and youtilitysoftware.co.uk are secured.
+- [ ] Connect the secured domains to the chosen production host.
+
+- [x] Share selected application between homepage hero and explorer; regression coverage for switching away from Checkmate.
+- [x] Add per-app direct video URL and accessible ambient player below Application details.
+- [ ] Supply actual application clips and verify real media/audio playback before publishing video content.
+
+- [x] Refine video visibility threshold and cancel stale playback fallback attempts; default to sound and resume on scrolling back, per owner request.
+
+- [x] Upload supplied Checkmate walkthrough to Supabase and publish the permanent HTTPS URL; verify streamed playback on the public product route.
+
+- Completed per-application video upload and inline preview, signed Supabase transfer, and existing draft/publication integration. Replaced the video glow pseudo-element with an outer shadow and explicitly layered the video above its background to resolve blank rendering in the in-app browser.
+
+
+- Completed removal of portrait-video side letterboxing: intrinsic-ratio player, centred rounded screen, inset controls and retained ambient glow.
+
+
+- Prepared canonical domain redirects and admin security/cache headers for the initial Render deployment. DNS/TLS go-live verification pending.

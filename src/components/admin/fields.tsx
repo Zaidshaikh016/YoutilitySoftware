@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { themeSchema, contrastRatio, type AppTheme } from "@/lib/content-model";
+import { brandTheme } from "@/lib/theme";
 export function Field({
   label,
   value,
@@ -193,7 +194,18 @@ export function ThemeEditor({
         >
           Dark preset
         </button>
+        <button
+          className="admin-inline-button"
+          onClick={() => onChange({ ...theme, ...brandTheme(theme.accent) })}
+        >
+          Brand colour preset
+        </button>
       </div>
+      <p className="muted">
+        Choose an accent colour that matches your logo, then apply the Brand
+        colour preset for neutral dark surfaces, subtle page lighting and a
+        matching logo glow.
+      </p>
       <Field
         label="Background type"
         value={theme.backgroundType}

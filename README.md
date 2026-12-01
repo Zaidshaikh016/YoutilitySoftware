@@ -66,7 +66,7 @@ Playwright uses installed Chrome locally; CI installs Chromium. Tests use isolat
 
 ## Configure and deploy
 
-No Supabase project, paid service or production deployment was created. The founder confirmed that no approved dedicated project exists yet. Keep WEBSITE_FORMS_ENABLED=false. The public preview can be deployed independently of services.
+The founder has created the dedicated `youtility-website` Supabase project, and migrations 001–003 have been applied and checked for draft isolation. Runtime keys are stored in the Git-ignored .env.local file and the initial application drafts and public settings have been imported. The confirmed youtilitysoftware@gmail.com account has administrator membership. All four templates passed authenticated live save/publish/public-route checks, including draft isolation and cleanup. Keep WEBSITE_FORMS_ENABLED=false; no production deployment or live form collection has been enabled. The public preview can be deployed independently of services.
 
 1. Import the GitHub branch into Vercel using the Next.js preset, Node 24, `npm ci` and `npm run build`. Keep preview deployment protection enabled where available.
 2. Set the verified NEXT_PUBLIC_SITE_URL for production. Preview deployments are noindex; without a verified origin canonical URLs, sitemap entries and organization URL are omitted.
@@ -77,3 +77,48 @@ No Supabase project, paid service or production deployment was created. The foun
 The current multipart CV endpoint accepts up to 5 MiB at application level. Hosts with a smaller request-body limit require a signed private direct-upload workflow or a suitable upload gateway before recruitment launch. Do not enable recruitment on such a host until that transport is implemented and tested.
 
 See ROADMAP.md for remaining acceptance work and docs/BACKEND-DESIGN.md for migration, scanner, retention and environment details.
+
+## Admin page templates
+Choose **Page templates** in the admin panel, enter a page name and select Product showcase, Coming soon, Editorial story or Compact overview. These templates assemble application detail pages using the existing public renderer; they do not create arbitrary corporate routes. Customise copy, media, features, theme and section order, then save a draft and preview before publishing. Each instance has a unique identity; existing pages remain unchanged. Starter capabilities are planned, reviews/store links are empty and search indexing starts disabled.
+
+
+The admin live website preview uses the public header, footer, breadcrumb, application renderer and theme. It updates unsaved edits at mobile (390px), tablet (768px) and desktop (1200px) widths. Navigation is contained and submissions are disabled in preview.
+
+`npm run test:e2e` now builds an isolated `.next-test` with services disabled, runs desktop/mobile tests on port 3107, and shuts down its own server. It does not overwrite the live `.next` build. For explicitly approved temporary live template publication tests, run `node --env-file=.env.local --import tsx scripts/verify-live-templates.ts` with `LIVE_TEMPLATE_TEST_APPROVED=true`; it uses a short-lived login session without sending an email, and removes its own test records. Never run this against another project.
+
+## App-store artwork carousel
+In an application’s Media tab, select Screenshot presentation = store, then choose original, 9:16 portrait or 16:9 landscape. Uploaded promotional artwork retains all embedded text: the gallery uses contain rather than cover, with letterboxing where needed. Disable captions to avoid repeating headings already in the artwork; provide descriptive alt text. Existing screenshot upload, reorder, replacement and removal controls remain available. Save a draft to preserve settings and publish to update the website. The live preview uses the same carousel. Original image files are needed; a screenshot of the Google Play webpage is not imported as individual artwork.
+
+Feature cards use a consistent black SVG tick in a white circular badge with a black border. This applies to the public site and live admin preview; planned/available labels remain explicit.
+
+### Checkmate store content preview (1 December 2026)
+
+The Checkmate private draft now includes its Google Play logo, six original phone screenshots in the store-style carousel, listing description, eight feature cards, and three explicitly labelled five-star design samples. Screenshots retain their original proportions and have captions disabled because the artwork includes its own copy. Sample reviews are visible only in private previews, cannot be approved as customer feedback, and are excluded from public rendering. Edit these in Applications > Checkmate; use Show live preview to review changes.
+
+### Logo-inspired themes
+
+Appearance now offers a Brand colour preset: choose the accent to complement the app logo, then apply neutral charcoal reading surfaces. Uploaded logos receive a soft accent-coloured halo, strongest in the hero, with a subtle wash behind the page header. Checkmate's private draft uses blue (#78a9ff), replacing its previous green palette.
+
+Checkmate description now uses concise editorial copy. Shared public/admin rendering preserves paragraph and line breaks with a readable 70-character measure. The Checkmate content and blue/charcoal theme were published through the admin panel; sample reviews remain excluded from the public page.
+
+### Download presentation and domains
+
+Application General settings include an optional install badge. Checkmate uses the owner's supplied 100K+ combined install milestone. Android and iOS download actions use inline platform SVGs and appear alongside the first application image on the homepage and product hero. Store artwork with known dimensions is shown directly at its original aspect ratio, without a second phone bezel or cropped text.
+
+The owner has secured youtilitysoftware.com and youtilitysoftware.co.uk. DNS/hosting connection is still pending; domain registration alone does not deploy this project.
+
+### Selected-app header and application video
+
+The homepage hero now shares the explorer's selected application, including its image, install milestone and store buttons. Application General settings include an optional direct HTTPS video URL. The video appears below Application details with theme-coloured ambient lighting, play/pause, mute and seek controls. Desktop controls reveal on hover/focus; touch and paused players retain visible controls. Playback attempts sound when visible, falls back to muted playback if blocked, pauses offscreen/background and respects reduced motion. No product video has been supplied yet; unset video fields render nothing publicly.
+
+Video playback now follows the owner's requested scroll behavior: pause below 25% visibility, resume at the current position on re-entry, and request sound initially. Explicit user pause/mute choices are preserved. This explicit video autoplay preference supersedes the earlier reduced-motion pause rule; decorative animation still respects reduced motion. Browser sound restrictions still use a muted fallback.
+
+Checkmate's owner-supplied walkthrough is now stored in the dedicated public Supabase bucket website-videos (50 MiB file limit; MP4/WebM only). The existing private image and recruitment buckets remain private. The SHA-256-versioned video URL is saved on the Checkmate draft and published document; uploading/replacing files requires privileged server access. The admin video URL can now be edited and saved normally using this permanent HTTPS source.
+
+Admin video uploads: Applications > Edit > General now includes an MP4/WebM picker (50 MB maximum), transfer progress, playable inline preview and removal from the draft. Uploads use admin-authorized, single-path Supabase signed URLs; Save draft/Publish retains normal revision checks. Assets in website-videos are public before page publication. Save a new application once before uploading.
+
+
+Application video players now fit the clip's intrinsic aspect ratio (up to 560px high/640px wide), with rounded screen edges and controls contained inside the footage. The shared admin website preview uses the same player.
+
+
+Production routing: youtilitysoftware.com is canonical; .co.uk and both www aliases redirect permanently with paths and query strings preserved. Admin lives at /admin, uses existing verified Supabase administrator membership, password sign-in rate limits, HTTP-only secure cookies, and explicit no-store/noindex headers. Production secret values belong in Render environment settings, never Git.

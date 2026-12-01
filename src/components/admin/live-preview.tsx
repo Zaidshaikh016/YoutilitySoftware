@@ -1,5 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState, useRef } from "react";
+import { SiteHeader, SiteFooter } from "../site-chrome";
+import { themeVariables, backgroundStyle } from "@/lib/theme";
 import { createPortal } from "react-dom";
 import { ApplicationExplorer } from "../explorer/application-explorer";
 import { WebsiteCopyProvider } from "../website-copy";
@@ -8,17 +11,23 @@ import type { SiteSettings } from "@/lib/content-model";
 export function LiveApplicationPreview({
   product,
   settings,
+  applications = [],
 }: {
   product: Product;
   settings: SiteSettings;
+  applications?: Product[];
 }) {
+  const previewApps = [
+    ...applications.filter((a) => a.id !== product.id),
+    product,
+  ];
   const [width, setWidth] = useState(390);
   const [body, setBody] = useState<HTMLElement | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
     <div className="editor-preview">
       <div className="editor-preview-controls">
-        <span className="category">Live preview</span>
+        <span className="category">Live website preview</span>
         {[390, 768, 1200].map((w) => (
           <button
             key={w}
@@ -29,6 +38,10 @@ export function LiveApplicationPreview({
           </button>
         ))}
       </div>
+      <p className="muted">
+        Unsaved edits update here immediately. Navigation stays in this preview;
+        form submissions are disabled.
+      </p>
       <div style={{ overflow: "auto" }}>
         <iframe
           ref={frame}
@@ -44,6 +57,16 @@ export function LiveApplicationPreview({
           onLoad={() => {
             const doc = frame.current?.contentDocument;
             if (!doc) return;
+            doc.addEventListener(
+              "click",
+              (event) => {
+                if ((event.target as Element).closest?.("a")) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              },
+              true,
+            );
             document
               .querySelectorAll('link[rel="stylesheet"],style')
               .forEach((style) => doc.head.appendChild(style.cloneNode(true)));
@@ -53,14 +76,37 @@ export function LiveApplicationPreview({
         {body &&
           createPortal(
             <WebsiteCopyProvider copy={settings.copy}>
-              <ApplicationExplorer
-                key={product.id}
-                apps={[product]}
-                initialId={product.id}
-                settings={settings}
-                standalone
-                preview
-              />
+              <div
+                style={{
+                  ...themeVariables(settings.theme),
+                  ...backgroundStyle(settings.theme),
+                }}
+              >
+                <SiteHeader settings={settings} />
+                <main id="main">
+                  <div className="container detail-heading">
+                    <nav aria-label="Breadcrumb" className="breadcrumbs">
+                      <Link href="/products">Applications</Link>
+                      <span>/</span>
+                      <span>{product.name}</span>
+                    </nav>
+                    <h1 className="sr-only">{product.name}</h1>
+                  </div>
+                  <ApplicationExplorer
+                    key={product.id}
+                    apps={previewApps}
+                    initialId={product.id}
+                    settings={settings}
+                    standalone
+                    preview
+                  />
+                </main>
+                <SiteFooter
+                  settings={settings}
+                  applications={previewApps}
+                  preview
+                />
+              </div>
             </WebsiteCopyProvider>,
             body,
           )}

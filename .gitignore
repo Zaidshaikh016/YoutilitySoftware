@@ -6,3 +6,7 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 .vercel/
+
+.next-test/
+
+/public/preview-video/

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { pageTemplates, createFromTemplate } from "@/lib/page-templates";
 import { featureIconNames } from "@/lib/icons";
 import { Plus, Copy, Archive, ChevronLeft } from "lucide-react";
 import { appSchema, type Product } from "@/lib/schemas";
@@ -21,6 +22,7 @@ import {
   MediaUploader,
   type MediaAsset,
 } from "./fields";
+import { VideoUploader } from "./video-uploader";
 import { LiveApplicationPreview } from "./live-preview";
 import { ReviewBubble } from "../explorer/application-explorer";
 import { AppIcon } from "../products";
@@ -76,6 +78,8 @@ export function ContentManager({
   const [media, setMedia] = useState<MediaAsset[]>([]);
   const [inbox, setInbox] = useState<Record<string, unknown>[]>([]);
   const [filter, setFilter] = useState("");
+  const [templatePicker, setTemplatePicker] = useState(false);
+  const [templateName, setTemplateName] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
@@ -437,10 +441,18 @@ export function ContentManager({
               </button>
             </div>
           ) : (
-            <button className="button" onClick={create}>
-              <Plus size={15} />
-              Add application
-            </button>
+            <div className="button-row">
+              <button
+                className="button secondary"
+                onClick={() => setTemplatePicker(!templatePicker)}
+              >
+                Page templates
+              </button>
+              <button className="button" onClick={create}>
+                <Plus size={15} />
+                Add application
+              </button>
+            </div>
           )}
         </div>
         {local && (
@@ -453,6 +465,68 @@ export function ContentManager({
         <p role="status" className="admin-status">
           {status}
         </p>
+        {templatePicker && !editing && (
+          <section aria-label="Page template library" className="admin-notice">
+            <h2>Start with a page template</h2>
+            <p>
+              Customise the copy and preview your page. Templates create new
+              drafts without replacing existing pages.
+            </p>
+            <Field
+              label="New page name"
+              value={templateName}
+              onChange={setTemplateName}
+            />
+            <div className="template-grid">
+              {pageTemplates.map((t) => (
+                <article className="template-card" key={t.id}>
+                  <div
+                    className="template-swatch"
+                    style={{ borderColor: t.accent }}
+                    aria-hidden="true"
+                  >
+                    <span style={{ background: t.accent }} />
+                    <div />
+                    <div />
+                  </div>
+                  <h3>{t.name}</h3>
+                  <p>{t.description}</p>
+                  <p>{t.sections.length} sections</p>
+                  <button
+                    className="button secondary"
+                    disabled={!templateName.trim()}
+                    onClick={() => {
+                      const app = createFromTemplate(
+                        t.id,
+                        templateName,
+                        crypto.randomUUID(),
+                        rows.length + 1,
+                      );
+                      setRows((r) => [
+                        ...r,
+                        { document: app, revision: 0, state: "draft" },
+                      ]);
+                      edit(app);
+                      setDirty(true);
+                      setTemplatePicker(false);
+                      setStatus(
+                        "Template draft created. Replace starter copy and review before publishing.",
+                      );
+                    }}
+                  >
+                    Use {t.name}
+                  </button>
+                </article>
+              ))}
+            </div>
+            <button
+              className="button secondary"
+              onClick={() => setTemplatePicker(false)}
+            >
+              Close templates
+            </button>
+          </section>
+        )}
         {editing ? (
           <>
             <div
@@ -532,6 +606,25 @@ export function ContentManager({
                       value={editing.description}
                       onChange={(v) => patch({ description: v })}
                     />
+                    <Field
+                      label="Install badge"
+                      value={editing.installBadge}
+                      onChange={(v) => patch({ installBadge: v })}
+                      help="Optional verified install milestone, including the platforms it covers."
+                    />
+                    <VideoUploader
+                      key={editing.id}
+                      appId={editing.id}
+                      value={editing.videoUrl}
+                      local={local}
+                      onChange={(videoUrl) => patch({ videoUrl })}
+                    />
+                    <Field
+                      label="Application video URL"
+                      value={editing.videoUrl ?? ""}
+                      onChange={(v) => patch({ videoUrl: v || null })}
+                      help="Direct HTTPS MP4 or WebM clip. Appears below Application details; autoplay tries sound, then falls back to muted playback when required by the browser."
+                    />
                     <Toggle
                       label="Featured application"
                       checked={editing.featured}
@@ -599,6 +692,58 @@ export function ContentManager({
                 )}
                 {tab === "Media" && (
                   <>
+                    <h2>App-store screenshots</h2>
+                    <p>
+                      Upload existing promotional artwork, including text
+                      already on the image. Images are shown in full without
+                      cropping. Drag or use the arrows to browse, and click to
+                      enlarge.
+                    </p>
+                    <Field
+                      label="Screenshot presentation"
+                      value={editing.screenshotGallery.style}
+                      options={["cards", "store"]}
+                      onChange={(v) =>
+                        patch({
+                          screenshotGallery: {
+                            ...editing.screenshotGallery,
+                            style: v as "cards" | "store",
+                          },
+                        })
+                      }
+                      help="Choose store for a compact, edge-to-edge artwork carousel."
+                    />
+                    <Field
+                      label="Screenshot aspect ratio"
+                      value={editing.screenshotGallery.aspectRatio}
+                      options={["original", "9:16", "16:9"]}
+                      onChange={(v) =>
+                        patch({
+                          screenshotGallery: {
+                            ...editing.screenshotGallery,
+                            aspectRatio: v as "original" | "9:16" | "16:9",
+                          },
+                        })
+                      }
+                      help="Original preserves image proportions. 9:16 is portrait; 16:9 is landscape. Images are letterboxed, never cropped."
+                    />
+                    <Toggle
+                      label="Show captions below screenshots"
+                      checked={editing.screenshotGallery.showCaptions}
+                      onChange={(v) =>
+                        patch({
+                          screenshotGallery: {
+                            ...editing.screenshotGallery,
+                            showCaptions: v,
+                          },
+                        })
+                      }
+                    />
+                    <p>
+                      Turn captions off when artwork contains its own headings.
+                      Keep descriptive alt text for accessibility.
+                    </p>
+
                     <MediaUploader
                       disabled={local}
                       onUploaded={(a) => {
@@ -727,20 +872,7 @@ export function ContentManager({
                             })
                           }
                         />
-                        <Field
-                          label="Icon"
-                          value={f.icon}
-                          options={featureIconNames}
-                          onChange={(v) =>
-                            patch({
-                              features: editing.features.map((x, n) =>
-                                n === i
-                                  ? { ...x, icon: v as typeof f.icon }
-                                  : x,
-                              ),
-                            })
-                          }
-                        />
+                        <p>Feature cards use a black-and-white tick badge.</p>
                         {(["image", "link"] as const).map((key) => (
                           <Field
                             key={key}
@@ -910,8 +1042,8 @@ export function ContentManager({
                   <>
                     <p className="admin-notice">
                       Add genuine reviews only. Preserve original wording and
-                      rating; confirm the basis for republication. No examples
-                      are pre-filled.
+                      rating; confirm the basis for republication. Design
+                      placeholders are labelled and cannot be published.
                     </p>
                     <Field
                       label="Maximum featured reviews"
@@ -1075,7 +1207,11 @@ export function ContentManager({
                         <Field
                           label="Publication status"
                           value={r.publicationStatus}
-                          options={["draft", "published", "archived"]}
+                          options={
+                            r.isPlaceholder
+                              ? ["draft", "archived"]
+                              : ["draft", "published", "archived"]
+                          }
                           onChange={(v) =>
                             patch({
                               reviews: editing.reviews.map((x, n) =>
@@ -1107,7 +1243,14 @@ export function ContentManager({
                           onChange={(v) =>
                             patch({
                               reviews: editing.reviews.map((x, n) =>
-                                n === i ? { ...x, permissionConfirmed: v } : x,
+                                n === i
+                                  ? {
+                                      ...x,
+                                      permissionConfirmed: r.isPlaceholder
+                                        ? false
+                                        : v,
+                                    }
+                                  : x,
                               ),
                             })
                           }
@@ -1444,7 +1587,13 @@ export function ContentManager({
                   </button>
                 </div>
               </div>
-              <LiveApplicationPreview product={editing} settings={settings} />
+              <LiveApplicationPreview
+                product={editing}
+                settings={settings}
+                applications={rows
+                  .filter((r) => r.state === "published")
+                  .map((r) => r.document)}
+              />
             </div>
           </>
         ) : [

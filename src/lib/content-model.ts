@@ -13,7 +13,7 @@ const url = z
 export const themeSchema = z.object({
   backgroundType: z.enum(["solid", "gradient", "image"]).default("solid"),
   background: colour.default("#080808"),
-  gradientStart: colour.default("#14231b"),
+  gradientStart: colour.default("#15171c"),
   gradientEnd: colour.default("#080808"),
   gradientAngle: z.number().min(0).max(360).default(135),
   backgroundImage: mediaPath.nullable().default(null),
@@ -24,7 +24,7 @@ export const themeSchema = z.object({
   overlayOpacity: z.number().min(0).max(1).default(0.45),
   text: colour.default("#ffffff"),
   muted: colour.default("#b7b7b7"),
-  accent: colour.default("#b9d8c7"),
+  accent: colour.default("#c7c9d1"),
   card: colour.default("#181818"),
   cardOpacity: z.number().min(0.1).max(1).default(0.72),
   border: colour.default("#353535"),
@@ -67,6 +67,7 @@ export const defaultSections = sectionTypes.map((type) =>
   }),
 );
 export const reviewSchema = z.object({
+  isPlaceholder: z.boolean().default(false),
   id: z.string().min(1),
   applicationId: z.string().min(1),
   username: z.string().min(1).max(100),
@@ -86,6 +87,19 @@ export const reviewSchema = z.object({
   updatedAt: z.string().default(""),
 });
 export type Review = z.infer<typeof reviewSchema>;
+export function reviewVisible(
+  review: Review,
+  applicationId: string,
+  preview = false,
+) {
+  return (
+    review.applicationId === applicationId &&
+    review.featured &&
+    (review.isPlaceholder
+      ? preview && review.publicationStatus === "draft"
+      : review.publicationStatus === "published" && review.permissionConfirmed)
+  );
+}
 export const reviewAppearanceSchema = z.object({
   maximum: z.number().int().min(1).max(6).default(6),
   showSource: z.boolean().default(true),

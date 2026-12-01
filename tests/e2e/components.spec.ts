@@ -23,7 +23,7 @@ function cssFiles(directory: string): string[] {
         : [],
   );
 }
-const css = cssFiles(".next/static")
+const css = cssFiles(`${process.env.NEXT_BUILD_DIR || ".next"}/static`)
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 test("gallery focus, keyboard navigation, image fallback and conditional links", async ({
@@ -76,6 +76,29 @@ test("gallery focus, keyboard navigation, image fallback and conditional links",
   await expect(
     page.getByRole("img", { name: "Missing test image" }),
   ).toBeVisible();
+  await page.getByLabel("Store artwork", { exact: true }).check();
+  const gallery = page.locator(".gallery-store");
+  await expect(gallery.locator("figcaption")).toHaveCount(0);
+  for (const ratio of ["original", "9:16", "16:9"]) {
+    await page.getByLabel("Artwork ratio", { exact: true }).selectOption(ratio);
+    await expect(gallery).toHaveAttribute("data-ratio", ratio);
+    await expect(gallery.locator(".screenshot-slide img").first()).toHaveCSS(
+      "object-fit",
+      "contain",
+    );
+    const box = await gallery
+      .locator(".screenshot-slide > button")
+      .first()
+      .boundingBox();
+    expect(box).not.toBeNull();
+    const expected =
+      ratio === "original" ? 0.5 : ratio === "9:16" ? 9 / 16 : 16 / 9;
+    expect(box!.width / box!.height).toBeCloseTo(expected, 1);
+  }
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
   const one = page.getByRole("region", { name: "Fixture 1", exact: true });
   await expect(one.getByRole("button", { name: "Next slide" })).toBeDisabled();
   const many = page.getByRole("region", { name: "Fixture 5", exact: true });
@@ -83,4 +106,116 @@ test("gallery focus, keyboard navigation, image fallback and conditional links",
   await expect(
     many.getByRole("button", { name: "Previous slide" }),
   ).toBeEnabled();
+});
+
+test("video falls back to muted autoplay and exposes keyboard controls", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, "play", {
+      configurable: true,
+      value: function (this: HTMLMediaElement) {
+        if (!this.muted)
+          return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+        this.dispatchEvent(new Event("play"));
+        return Promise.resolve();
+      },
+    });
+    Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+      configurable: true,
+      value: function (this: HTMLMediaElement) {
+        this.dispatchEvent(new Event("pause"));
+      },
+    });
+  });
+  await page.route("https://example.com/test.webm", (route) => route.abort());
+  await page.route("**/__video-tests", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+    }),
+  );
+  await page.goto("/__video-tests");
+  await expect(
+    page.getByRole("button", { name: "Enable sound" }),
+  ).toBeAttached();
+  await expect(
+    page.getByRole("button", { name: "Pause video" }),
+  ).toBeAttached();
+  await page.evaluate(() => {
+    document.body.style.minHeight = "3000px";
+    window.scrollTo(0, 1200);
+  });
+  await expect(page.getByRole("button", { name: "Play video" })).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(
+    page.getByRole("button", { name: "Pause video" }),
+  ).toBeAttached();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".app-video-controls")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Enable sound" }).click();
+  await expect(page.locator("video")).toHaveJSProperty("muted", false);
+  await page.getByRole("button", { name: "Mute video" }).click();
+  await expect(page.locator("video")).toHaveJSProperty("muted", true);
+  await expect(
+    page.getByRole("slider", { name: "Video progress" }),
+  ).toBeAttached();
+});
+
+test("video uploader rejects wrong files and previews a successful upload", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLVideoElement.prototype, "videoWidth", {
+      get: () => 540,
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, "videoHeight", {
+      get: () => 716,
+    });
+    Object.defineProperty(HTMLMediaElement.prototype, "src", {
+      set() {
+        queueMicrotask(() => this.dispatchEvent(new Event("loadedmetadata")));
+      },
+    });
+  });
+  await page.route("**/__upload-tests", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<html><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+    }),
+  );
+  await page.route("**/api/admin/video", (route) =>
+    route.fulfill({
+      json: {
+        uploadUrl: "http://localhost:3107/test-upload",
+        videoUrl: "https://example.com/uploaded.webm",
+      },
+    }),
+  );
+  await page.route("**/test-upload", (route) =>
+    route.fulfill({ status: 200, body: "{}" }),
+  );
+  await page.route("https://example.com/uploaded.webm", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await page.goto("/__upload-tests");
+  const input = page.getByLabel("Upload application video", { exact: true });
+  await input.setInputFiles({
+    name: "wrong.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("bad"),
+  });
+  await expect(page.getByRole("status")).toContainText("Choose an MP4 or WebM");
+  await input.setInputFiles({
+    name: "clip.webm",
+    mimeType: "video/webm",
+    buffer: Buffer.from("test fixture"),
+  });
+  await expect(
+    page.getByLabel("Application video preview", { exact: true }),
+  ).toHaveAttribute("src", "https://example.com/uploaded.webm");
+  await page.getByRole("button", { name: "Remove video from draft" }).click();
+  await expect(
+    page.getByLabel("Application video preview", { exact: true }),
+  ).toHaveCount(0);
 });

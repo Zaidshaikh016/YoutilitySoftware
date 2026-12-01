@@ -1,13 +1,11 @@
 import Link from "next/link";
 import {
   ApplicationExplorer,
-  DevicePreview,
   Reveal,
 } from "@/components/explorer/application-explorer";
 import { AppCard } from "@/components/products";
 import { getContent } from "@/lib/server/content-repository";
 import { pageMetadata } from "@/lib/seo";
-import { SafeImage } from "@/components/safe-image";
 export const revalidate = 60;
 export const metadata = pageMetadata(
   "Software with purpose",
@@ -24,49 +22,12 @@ export default async function Home({
   const { app } = await searchParams;
   return (
     <>
-      <section className="premium-hero container">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="tiny-square" />
-            {c.heroEyebrow}
-          </p>
-          <h1>
-            {c.heroHeadline?.split("\n").map((line, i) => (
-              <span key={i}>{line}</span>
-            ))}
-          </h1>
-          <p>{c.heroDescription}</p>
-          <div className="button-row">
-            <a href="#applications" className="button">
-              {c.heroPrimary}
-            </a>
-            <Link href="/about" className="button secondary">
-              {c.heroSecondary}
-            </Link>
-          </div>
-          <div className="hero-footnote">
-            <span>Consumer applications</span>
-            <span>AI platforms</span>
-            <span>Digital utilities</span>
-          </div>
-        </div>
-        <div className="hero-art">
-          {settings.heroImage ? (
-            <SafeImage
-              src={settings.heroImage}
-              alt="Youtility applications"
-              fill
-              sizes="50vw"
-            />
-          ) : (
-            apps[0] && <DevicePreview product={apps[0]} decorative />
-          )}
-          <span className="hero-art-label">
-            YOUTILITY / SOFTWARE WITH PURPOSE
-          </span>
-        </div>
-      </section>
-      <ApplicationExplorer apps={apps} settings={settings} initialId={app} />
+      <ApplicationExplorer
+        apps={apps}
+        settings={settings}
+        initialId={app}
+        homeHero
+      />
       <section className="container section">
         <Reveal>
           <div className="section-heading">

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getContent } from "@/lib/server/content-repository";
 import { siteUrl } from "@/lib/seo";
+export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { applications: products } = await getContent();
   return siteUrl

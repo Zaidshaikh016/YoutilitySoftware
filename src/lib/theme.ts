@@ -1,5 +1,21 @@
 import type { CSSProperties } from "react";
 import { themeSchema, type AppTheme } from "./content-model";
+/** Keep colour concentrated around brand details, with neutral reading surfaces. */
+export function brandTheme(accent: string): AppTheme {
+  return themeSchema.parse({
+    background: "#090a0d",
+    backgroundType: "solid",
+    gradientStart: "#15171c",
+    gradientEnd: "#090a0d",
+    accent,
+    card: "#15161a",
+    border: "#303239",
+    text: "#fafafa",
+    muted: "#b9bbc3",
+    button: "#f5f5f7",
+    buttonText: "#111216",
+  });
+}
 export function resolveTheme(
   overrides: Partial<AppTheme>,
   defaults?: AppTheme,

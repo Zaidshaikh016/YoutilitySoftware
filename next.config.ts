@@ -7,11 +7,31 @@ const serviceOrigin = process.env.SUPABASE_URL
 const csp =
   "default-src 'self'; script-src 'self' 'unsafe-inline'" +
   (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "") +
-  ` https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${serviceOrigin}; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src 'self' about: https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+  ` https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${serviceOrigin}; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' ${serviceOrigin} https://challenges.cloudflare.com; frame-src 'self' about: https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
 const config: NextConfig = {
   poweredByHeader: false,
+  distDir: process.env.NEXT_BUILD_DIR || ".next",
+  async redirects() {
+    return [
+      "youtilitysoftware.co.uk",
+      "www.youtilitysoftware.co.uk",
+      "www.youtilitysoftware.com",
+    ].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: "https://youtilitysoftware.com/:path*",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
+      ...["/admin/:path*", "/api/admin/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      })),
       {
         source: "/(.*)",
         headers: [

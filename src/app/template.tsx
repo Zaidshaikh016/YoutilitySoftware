@@ -4,9 +4,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0.8 }}
+      initial={false}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: reduced ? 0 : 0.2 }}
     >
       {children}
     </motion.div>

@@ -40,10 +40,104 @@ Raw reports and updated desktop/mobile/explorer/editor screenshots are supplied 
 
 ## Not verified / not enabled
 
-Supabase login/session refresh, actual hosted RLS and storage, real media uploads and publication, Resend delivery and retries, Turnstile challenges, double-opt-in delivery, malware scanning, CV downloads and retention scheduling need the approved dedicated project and services. No infrastructure was created. No production deployment or live data collection occurred.
+Supabase login/session refresh, real media uploads and publication, Resend delivery and retries, Turnstile challenges, double-opt-in delivery, malware scanning, CV downloads and retention scheduling still need runtime credentials, administrator setup and service configuration. The founder has now created the dedicated Supabase project; see the live migration verification below. No production deployment or live data collection occurred.
 
 No full Safari/Firefox/physical-device or manual screen-reader audit was performed. Recruitment needs a host-compatible private upload transport for the promised 5 MiB limit; large media uploads face the same host constraints. Settings/jobs concurrency, private-record pagination, non-recruitment retention and historical asset restoration remain documented in ROADMAP.md.
 
 ## Follow-up: icons and Supabase CRUD
 
-VitAI now uses capability-specific icons (including footsteps and hydration droplets); the editor offers the same expanded icon choices. Legacy heart values render as an activity icon. Review tests verify five star glyphs with the correct filled-star count. Migration 003 adds guarded archived deletion and a service-only atomic bootstrap. Database tests cover non-admin denial, stale revisions, published-content deletion refusal, private-record protection, successful archived deletion, duplicate-import rollback and repeat-import refusal. The initial import no longer refers to a nonexistent applications.slug column. Live application of these migrations still requires the connected dedicated Supabase project.
+VitAI now uses capability-specific icons (including footsteps and hydration droplets); the editor offers the same expanded icon choices. Legacy heart values render as an activity icon. Review tests verify five star glyphs with the correct filled-star count. Migration 003 adds guarded archived deletion and a service-only atomic bootstrap. Database tests cover non-admin denial, stale revisions, published-content deletion refusal, private-record protection, successful archived deletion, duplicate-import rollback and repeat-import refusal. The initial import no longer refers to a nonexistent applications.slug column. The three migrations have now been applied to the dedicated website project.
+
+## Live Supabase migration verification
+
+On 1 December 2026, after explicit approval, migrations 001–003 were applied as one transaction through the Supabase SQL Editor to `youtility-website` (`wgjnnxorzvlncsihadzn`). The public schema was empty before execution. Supabase reported success. Follow-up queries verified 12 public website tables, zero tables without RLS, two private storage buckets, no anonymous read access to the settings draft column, and no anonymous execution privilege on the bootstrap function.
+
+A transaction-scoped synthetic draft verified anonymous and non-admin draft isolation and rejection of a non-admin save operation. The transaction was rolled back, leaving no test content. Runtime API keys have been saved in the Git-ignored .env.local and successfully used to bootstrap application drafts and initial public settings. The requested admin email is youtilitysoftware@gmail.com; the account has a confirmed email and its website_admins membership was provisioned and read back successfully. Six application drafts are present. End-to-end authenticated browser CRUD still requires signing into the website. Migrations were applied through the SQL Editor, not the CLI migration-history mechanism; reconcile migration history before a future CLI db push.
+
+## Page template validation
+Added four application-page templates with fresh IDs, safe draft defaults, curated sections, themes and live editor previews. Lint, type checking, 17 unit/database tests and an isolated production build passed. The targeted desktop/mobile editor suite passed 11 tests with one intentional desktop-only duplicate skipped. The full 46-case browser regression run reported successful checks but stalled during completion/teardown; it was interrupted and is not counted as a clean full-suite pass. A build with live Supabase configuration failed fetching published content in this environment. Live authenticated template save/publish has not been verified; no template was published to production during testing.
+
+
+## Completed template integration verification
+The previous full-suite teardown stall is resolved: Windows now runs the test server directly under scripts/test-e2e.mjs rather than Playwright’s shell process-tree teardown. The complete suite returned exit code 0 (45 passed, 3 intentional duplicate skips). The runner now also builds isolated .next-test output on port 3107.
+
+All four templates passed a live authenticated browser workflow against wgjnnxorzvlncsihadzn: create through admin, preview public chrome, save draft, verify private storage and anonymous publication absence, publish, read through the anonymous API and public product route, save an unpublished edit without changing public content, and reject stale revisions. Each synthetic record was withdrawn, deleted through the guarded application endpoint, and checked absent from anonymous publication. The temporary authentication session was signed out; no password or session was saved. Existing content was not modified.
+
+The live-configured production build now passes after making the layout and sitemap explicitly request-rendered, avoiding static-render bailout errors swallowed by the Supabase fetch wrapper. The preview uses the shared public header/footer, breadcrumb, application renderer, themes and responsive styles. Preview navigation stays contained; form submission remains deliberately disabled. Responsive preview and shared chrome checks pass on desktop/mobile. These results cover the implemented template flows, not every possible browser, third-party service or content combination.
+
+## App-store screenshot carousel
+Added per-application screenshotGallery settings (store/cards, original/9:16/16:9, captions) with backward-compatible defaults. Media editor controls feed the public renderer and iframe preview; original artwork is contained without clipping embedded text. Existing swipe/arrow carousel and keyboard-accessible enlargement remain available. Schema tests cover legacy defaults and invalid values; browser checks cover aspect ratios, contain sizing, captions, lightbox focus and editable admin settings on desktop/mobile. Production build, lint/type checks and 19 unit/database tests passed. Original store artwork has not yet been supplied/imported.
+Final screenshot-carousel regression: 47 browser tests passed, 3 intentional duplicate skips, exit code 0. All 19 unit/database tests, lint, typecheck and connected/isolated production builds passed.
+
+Feature icons now render as black SVG ticks on white circular badges, shared by public and preview renderers. The old feature icon selector has been replaced by explanatory text; use-case icon controls remain. Browser assertions check tick presence and computed black/white colours.
+Tick-badge verification: lint, typecheck, 19 unit/database tests, both builds and 47 browser tests passed (3 intentional skips).
+
+## Checkmate Google Play import — 1 December 2026
+
+- Source: https://play.google.com/store/apps/details?id=com.youtilitiescheckmate.app&hl=en_GB
+- Uploaded seven assets through the authenticated admin media endpoint (logo and six distinct phone screenshots); saved Checkmate through the admin content endpoint, revision 3. No publication was performed.
+- Reopened Checkmate in the authenticated admin UI and confirmed the saved description, eight features, and three clearly labelled five-star samples. All six carousel images and the logo loaded successfully. Next/previous carousel controls worked in the mobile live preview.
+- Placeholder reviews are constrained to unapproved draft/archived states, hidden from public rendering, and excluded from published content. Tests cover these safeguards and their preview labels/star icons.
+- Validation: lint and typecheck passed; 21 unit/database tests passed; 49 browser checks passed with three intentional skips. Isolated test build and connected production build passed.
+
+## Logo-inspired theme update — 1 December 2026
+
+- Added editable Brand colour preset in Appearance, neutral defaults, accent-tinted page lighting and static logo glow. Feature ticks retain their monochrome styling.
+- Saved Checkmate privately using the authenticated admin UI; confirmed the success message and rendered blue glow (#78a9ff) against charcoal in the shared live preview. Preview for this build is available on localhost:3001/admin. No publication performed.
+- Lint, typecheck and production build passed. All 21 unit/database tests and 49 browser checks passed (three intentional skips).
+
+## Checkmate description publication — 1 December 2026
+
+Shortened the listing copy into an introduction and three readable sections, saved and published via the authenticated admin UI. Confirmed the public Checkmate route renders the new copy, theme and screenshots with no placeholder reviews. Updated the shared renderer to preserve paragraph and line breaks and limit reading width. Lint, typecheck, production build, 21 unit/database tests and 49 browser checks passed (three intentional skips).
+
+## Download badge and artwork — 1 December 2026
+
+Added optional editable installBadge to validated application content. Saved and published Checkmate's owner-supplied "100K+ installs across Google Play and iOS" milestone and its verified UK App Store URL through the authenticated admin UI. Verified publication success and both store destinations on the public homepage. UK Apple listing: https://apps.apple.com/gb/app/checkmate-lists-notes-ai/id6771587960 (Checkmate, developer Zaid Shaikh).
+
+Platform download actions use inline Apple/Android SVGs. Homepage first image and product hero render source artwork without an extra phone bezel when dimensions are known. Desktop screenshot inspection and 390px mobile DOM checks confirmed loaded artwork retains the original 853:1844 aspect ratio. Viewport override was reset afterwards.
+
+Lint, typecheck, production build, 21 unit/database tests and 49 browser checks passed (three intentional skips). Domains recorded as owner-secured; DNS and hosting were not changed.
+
+## Selected header and ambient video — 1 December 2026
+
+Homepage corporate copy remains global, while the application image, badge and download actions now consume the same selected app as the explorer. Added regression assertions for HistorAI/VitAI selections. Added optional HTTPS videoUrl schema/admin field and player with theme glow, seek, mute/play controls, hover/focus/touch behavior, visible-only autoplay, sound-blocked muted fallback, reduced-motion support and background pause. CSP permits HTTPS media only; no script/frame permissions changed.
+
+21 unit/database tests and 51 browser tests passed (three intentional skips). Video control tests simulate browser autoplay rejection; they do not verify a real product recording. No recording was supplied, so real media/codec/audio validation remains pending. Lint and type checking passed.
+
+## Supplied recording test — 1 December 2026
+
+Tested the owner's lv_0_20261201181425.mp4 (43,800,577 bytes, player duration 227.44 seconds) in an unsaved Checkmate admin preview using /preview-video/checkmate.mp4?test=3. Local preview assets are ignored by Git. No video document was saved or published to Supabase. The current schema intentionally requires HTTPS for saved video URLs, so production hosting is still needed before saving this source.
+
+Verified decoded moving frames, pause/resume, mute/unmute state, and keyboard seeking from 0:00 to 3:47 and back. The in-app browser reports prefers-reduced-motion: reduce, so automatic playback correctly remained paused; manual playback works. Left clip playing muted for review. Actual audible output was not independently heard. Earlier automated tests cover the autoplay-blocked muted fallback. Initial cached missing-file response resolved after restarting the local server and loading a fresh test URL; endpoint returns video/mp4 with byte-range support.
+
+## Scroll playback and default audio — 1 December 2026
+
+Per explicit owner preference, video now autoplays independent of reduced-motion preference. Pauses below 25% viewport visibility and resumes on return; manual pause/mute persist. Added request invalidation to prevent stale autoplay rejection callbacks restarting offscreen video. Automated scroll-away/back regression included: 51 browser checks and 21 unit/database tests passed; lint, typecheck and production build passed.
+
+Real supplied clip checked in refreshed unsaved admin preview: autoplay active with sound enabled at 0:05; navigating down to Features paused at 0:05; returning focus into the video (without pressing Play) resumed to 0:09 with sound still enabled. Video remains local and unpublished.
+
+## Checkmate video publication — 1 December 2026
+
+Uploaded 43,800,577-byte MP4 to website-videos/checkmate/5394a034f74168d46cfe.mp4 in the approved project wgjnnxorzvlncsihadzn. Dedicated public video bucket has a 52,428,800-byte limit and only video/mp4, video/webm MIME types; no write policies were added. Existing private buckets were not altered. Permanent source uses a content-hash filename and immutable cache lifetime.
+
+Saved through authenticated admin content API with optimistic revision check, then published Checkmate revision 11. Anonymous-role query confirmed the published document contains the exact permanent video URL. Storage returned HTTP 206 for a byte-range request and video/mp4 MIME. Opened the public product page, confirmed the Supabase source, duration 227.44 seconds and advancing playback (0:04) with decoded frames. Browser initially used muted autoplay fallback; Enable sound worked. No application code changed for this publication, so existing passing suites were not repeated.
+
+## Admin video upload and blank playback fix (2026-12-01)
+- Lint/typecheck and connected production build passed; 21 unit/database tests passed. Existing desktop/mobile suite: 51 passed, 3 intentional skips; new upload tests: 2 passed (wrong type rejection, successful transfer/preview, remove from draft).
+- Real authenticated signed upload of the supplied 43,800,577-byte clip succeeded; anonymous upload preparation returned 403. Anonymous HTTP Range returned 206. Existing save/publish API persisted the resulting URL, confirmed in published_applications (saved revision 13).
+- Reproduced blank video with advancing audio in the in-app browser. After replacing the blurred pseudo-element and setting video/control stacking, actual footage was visible in the same browser. Admin native preview also displayed decoded frames.
+- Service keys stay server-only; signed paths are random per application, no upsert; bucket enforces 50 MiB and MP4/WebM MIME types. No RLS policies broadened. Client metadata validation is a usability check; only verified administrators can obtain upload URLs.
+
+- Final real browser check: selected the user's MP4 through the new admin file picker, observed successful Supabase upload, clicked Publish changes and observed publication success. Reloaded the public Checkmate page and confirmed its video URL exactly matches the admin upload. Opened the website live preview in the editor. The editor is left open for use.
+
+
+## Intrinsic video screen fit (2026-12-01)
+- Lint, typecheck, production build and 21 unit/database tests passed; Playwright: 53 passed, 3 intentional skips.
+- Real published Checkmate clip tested at 1440px, 390px and 320px viewport widths. Rendered aspect ratio matches 540/716, frame width equals footage width, all controls remain within the frame.
+- In-app browser screenshot confirmed visible moving footage with no left/right letterboxing, rounded screen corners and retained outer glow. Local production server restarted on port 3001.
+
+
+## Production launch preparation (2026-12-01)
+- Confirmed Git origin and approved dedicated Render workspace. Domain nameservers are GoDaddy.
+- Added host-based permanent redirects for .co.uk/www variants and no-store/noindex admin headers. Automated regression covers path/query preservation and anonymous video upload denial.
+- Credential-value scan passed across tracked/new source; .env.local remains Gitignored.

@@ -54,7 +54,18 @@ export const appSchema = z.object({
       }),
     )
     .default([]),
-  reviews: z.array(reviewSchema).default([]),
+  reviews: z
+    .array(reviewSchema)
+    .refine(
+      (reviews) =>
+        reviews.every(
+          (r) =>
+            !r.isPlaceholder ||
+            (!r.permissionConfirmed && r.publicationStatus !== "published"),
+        ),
+      "Placeholder reviews must remain unapproved drafts or archived.",
+    )
+    .default([]),
   reviewAppearance: reviewAppearanceSchema.default(() =>
     reviewAppearanceSchema.parse({}),
   ),
@@ -66,6 +77,8 @@ export const appSchema = z.object({
   createdAt: z.string().default(""),
   updatedAt: z.string().default(""),
   shortDescription: z.string().min(1),
+  installBadge: z.string().max(100).default(""),
+  videoUrl: safeUrl.nullable().default(null),
   description: z.string().min(1),
   category: z.string(),
   status: z.enum([
@@ -86,6 +99,17 @@ export const appSchema = z.object({
     web: safeUrl.nullable(),
   }),
   betaUrl: safeUrl.nullable().default(null),
+  screenshotGallery: z
+    .object({
+      style: z.enum(["cards", "store"]).default("cards"),
+      aspectRatio: z.enum(["original", "9:16", "16:9"]).default("original"),
+      showCaptions: z.boolean().default(true),
+    })
+    .default(() => ({
+      style: "cards" as const,
+      aspectRatio: "original" as const,
+      showCaptions: true,
+    })),
   screenshots: z.array(
     z.object({
       image: asset,

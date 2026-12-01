@@ -193,3 +193,28 @@ test("security headers and no-config indexing guard", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("Disallow: /");
 });
+
+test("production domain aliases preserve paths and admin responses are not indexable", async ({
+  request,
+}) => {
+  for (const host of [
+    "youtilitysoftware.co.uk",
+    "www.youtilitysoftware.co.uk",
+    "www.youtilitysoftware.com",
+  ]) {
+    const response = await request.get("/products/checkmate?source=domain", {
+      headers: { host },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(
+      "https://youtilitysoftware.com/products/checkmate?source=domain",
+    );
+  }
+  const admin = await request.get("/admin");
+  expect(admin.headers()["x-robots-tag"]).toContain("noindex");
+  expect(admin.headers()["cache-control"]).toContain("no-store");
+  const denied = await request.post("/api/admin/video", { data: {} });
+  expect(denied.status()).toBe(403);
+  expect(denied.headers()["cache-control"]).toContain("no-store");
+});

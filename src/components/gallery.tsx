@@ -1,13 +1,15 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/schemas";
 import { SafeImage } from "./safe-image";
 import { Carousel } from "./carousel";
 export function ScreenshotGallery({
   screenshots,
+  appearance = { style: "cards", aspectRatio: "original", showCaptions: true },
 }: {
   screenshots: Product["screenshots"];
+  appearance?: Product["screenshotGallery"];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
@@ -20,22 +22,38 @@ export function ScreenshotGallery({
         <p>Official product screenshots will appear here when supplied.</p>
       </div>
     );
-  const current = screenshots[index];
+  const current = screenshots[Math.min(index, screenshots.length - 1)];
   function change(direction: number) {
     setIndex((i) => (i + direction + screenshots.length) % screenshots.length);
   }
   return (
-    <>
+    <div
+      className={`screenshot-gallery gallery-${appearance.style}`}
+      data-ratio={appearance.aspectRatio}
+    >
       <Carousel label="Product screenshots" count={screenshots.length}>
         {screenshots.map((s, i) => (
-          <figure className="carousel-slide screenshot-slide" key={s.image}>
+          <figure
+            className="carousel-slide screenshot-slide"
+            key={s.image}
+            style={
+              {
+                "--shot-ratio":
+                  appearance.aspectRatio === "9:16"
+                    ? 9 / 16
+                    : appearance.aspectRatio === "16:9"
+                      ? 16 / 9
+                      : s.width / s.height,
+              } as CSSProperties
+            }
+          >
             <button
               onClick={(e) => {
                 trigger.current = e.currentTarget;
                 setIndex(i);
                 dialog.current?.showModal();
               }}
-              aria-label={`Enlarge ${s.title}`}
+              aria-label={`Enlarge ${s.title || `screenshot ${i + 1}`}`}
             >
               <SafeImage
                 src={s.image}
@@ -45,10 +63,12 @@ export function ScreenshotGallery({
                 sizes="(max-width:700px) 85vw, 40vw"
               />
             </button>
-            <figcaption>
-              <h3>{s.title}</h3>
-              <p>{s.description}</p>
-            </figcaption>
+            {appearance.showCaptions && (
+              <figcaption>
+                <h3>{s.title}</h3>
+                <p>{s.description}</p>
+              </figcaption>
+            )}
           </figure>
         ))}
       </Carousel>
@@ -104,6 +124,6 @@ export function ScreenshotGallery({
           </div>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

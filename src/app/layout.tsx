@@ -7,6 +7,8 @@ import "./platform.css";
 import { getContent } from "@/lib/server/content-repository";
 import { themeVariables, backgroundStyle } from "@/lib/theme";
 import { WebsiteCopyProvider } from "@/components/website-copy";
+// Published content is read at request time; Supabase catches Next static bailout errors.
+export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
   return {

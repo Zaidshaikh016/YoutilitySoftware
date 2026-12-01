@@ -40,7 +40,26 @@ createRoot(document.getElementById("root")!).render(
     />
   ) : (
     <ApplicationExplorer
-      apps={[fixture, ...apps.slice(1)]}
+      apps={[
+        location.pathname.endsWith("samples")
+          ? {
+              ...fixture,
+              reviews: [
+                reviewSchema.parse({
+                  id: "design-sample",
+                  applicationId: fixture.id,
+                  username: "Sample review",
+                  text: "Placeholder for design only.",
+                  source: "Design placeholder",
+                  rating: 5,
+                  featured: true,
+                  isPlaceholder: true,
+                }),
+              ],
+            }
+          : fixture,
+        ...apps.slice(1),
+      ]}
       settings={settings}
       initialId={fixture.id}
       preview

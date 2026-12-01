@@ -16,7 +16,6 @@ import {
   Image as ImageIcon,
   MessageCircle,
   Globe,
-  Smartphone,
 } from "lucide-react";
 import type { Product } from "@/lib/schemas";
 import { statusLabels } from "@/lib/product-display";
@@ -42,7 +41,10 @@ export function AppIcon({ product }: { product: Product }) {
   const Icon = icons[product.features[0]?.icon ?? "check"];
   const logo = product.logo ?? product.logoLight ?? product.logoDark;
   return (
-    <span className="app-icon">
+    <span
+      className={`app-icon${logo ? " has-brand-logo" : ""}`}
+      style={themeVariables(resolveTheme(product.theme))}
+    >
       {logo ? (
         <SafeImage src={logo} alt="" width={64} height={64} />
       ) : (
@@ -96,6 +98,41 @@ export function ProductArt({
     </div>
   );
 }
+export function InstallBadge({ product }: { product: Product }) {
+  return product.installBadge ? (
+    <p className="install-badge">{product.installBadge}</p>
+  ) : null;
+}
+function StoreIcon({ platform }: { platform: string }) {
+  if (platform === "web") return <Globe size={22} aria-hidden="true" />;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {platform === "ios" ? (
+        <path d="M17.05 12.54c.03 3.1 2.72 4.13 2.75 4.14-.02.07-.43 1.47-1.42 2.92-.86 1.25-1.75 2.5-3.15 2.53-1.37.03-1.81-.81-3.38-.81-1.57 0-2.06.78-3.36.84-1.35.05-2.37-1.36-3.24-2.6-1.77-2.55-3.12-7.2-1.3-10.34.9-1.56 2.51-2.55 4.26-2.58 1.33-.03 2.58.89 3.38.89.8 0 2.3-1.1 3.88-.94.66.03 2.51.27 3.7 2.01-.1.06-2.21 1.29-2.19 3.94ZM14.49 5c.72-.87 1.2-2.07 1.07-3.27-1.03.04-2.28.68-3.02 1.55-.66.76-1.24 1.97-1.08 3.13 1.15.09 2.32-.58 3.03-1.41Z" />
+      ) : (
+        <>
+          <path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Zm0-1a7 7 0 0 1 14 0H5Z" />
+          <path
+            d="m7 3-1-2m11 2 1-2M2 11v6m20-6v6M8 19v3m8-3v3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="9" cy="6" r="1" fill="var(--app-button, #fff)" />
+          <circle cx="15" cy="6" r="1" fill="var(--app-button, #fff)" />
+        </>
+      )}
+    </svg>
+  );
+}
 export function StoreButtons({ product }: { product: Product }) {
   const copy = useWebsiteCopy();
   const links = Object.entries(product.platforms).filter(([, url]) => url);
@@ -107,18 +144,21 @@ export function StoreButtons({ product }: { product: Product }) {
             className="button small"
             key={platform}
             href={url!}
+            aria-label={
+              platform === "android"
+                ? "Download for Android on Google Play (opens in a new tab)"
+                : platform === "ios"
+                  ? "Download for iOS on the App Store (opens in a new tab)"
+                  : undefined
+            }
             target="_blank"
             rel="noopener noreferrer"
           >
-            {platform === "web" ? (
-              <Globe size={16} />
-            ) : (
-              <Smartphone size={16} />
-            )}{" "}
+            <StoreIcon platform={platform} />{" "}
             {platform === "android"
-              ? "Google Play"
+              ? "Download for Android"
               : platform === "ios"
-                ? "App Store"
+                ? "Download for iOS"
                 : copy.openWebApp || "Open web app"}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -203,10 +243,11 @@ export function FeatureGrid({ product }: { product: Product }) {
         .filter((f) => f.visible)
         .sort((a, b) => a.displayOrder - b.displayOrder)
         .map((feature) => {
-          const Icon = icons[feature.icon];
           return (
             <article key={feature.title}>
-              <Icon size={24} aria-hidden="true" />
+              <span className="feature-tick" aria-hidden="true">
+                <Check size={24} strokeWidth={3} />
+              </span>
               {feature.image && (
                 <SafeImage
                   src={feature.image}

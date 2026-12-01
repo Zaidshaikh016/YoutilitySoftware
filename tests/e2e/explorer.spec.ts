@@ -11,6 +11,11 @@ test("selection updates the environment, URL and application feedback together",
     .getByRole("button", { name: "Select HistorAI", exact: true })
     .click();
   await expect(explorer).toHaveAttribute("data-active-application", "historai");
+  await expect(page.locator(".premium-hero")).toHaveAttribute(
+    "data-hero-application",
+    "historai",
+  );
+  await expect(page.locator(".premium-hero .install-badge")).toHaveCount(0);
   await expect(page).toHaveURL(/app=historai/);
   await expect(explorer.locator(".application-hero h2")).toHaveText("HistorAI");
   await expect(explorer.locator(".application-environment")).toHaveAttribute(
@@ -27,6 +32,10 @@ test("selection updates the environment, URL and application feedback together",
     .getByRole("button", { name: "Select VitAI", exact: true })
     .click();
   await expect(explorer.locator(".application-hero h2")).toHaveText("VitAI");
+  await expect(page.locator(".premium-hero")).toHaveAttribute(
+    "data-hero-application",
+    "vitai",
+  );
   await expect(
     explorer.getByRole("form", { name: "VitAI feedback" }),
   ).toHaveAttribute("data-product-id", "vitai");
@@ -134,22 +143,28 @@ test("capture updated desktop and mobile design", async ({ page }, info) => {
   await page.screenshot({ path: "../youtility-explorer.png" });
 });
 
-test("VitAI features use capability icons instead of hearts", async ({
-  page,
-}) => {
+test("VitAI features use clear monochrome tick badges", async ({ page }) => {
   await page.goto("/?app=vitai");
   const features = page.locator('[data-section="features"]');
   await expect(features.locator("svg.lucide-heart")).toHaveCount(0);
+  await expect(features.locator(".feature-tick").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(features.locator(".feature-tick svg").first()).toHaveCSS(
+    "color",
+    "rgb(0, 0, 0)",
+  );
   await expect(
     features
       .locator("article")
       .filter({ hasText: "Activity and step tracking" })
-      .locator("svg.lucide-footprints"),
+      .locator("svg.lucide-check"),
   ).toHaveCount(1);
   await expect(
     features
       .locator("article")
       .filter({ hasText: "Hydration tracking" })
-      .locator("svg.lucide-droplet"),
+      .locator("svg.lucide-check"),
   ).toHaveCount(1);
 });

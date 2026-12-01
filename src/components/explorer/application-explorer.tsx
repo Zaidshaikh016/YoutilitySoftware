@@ -18,15 +18,22 @@ import {
   ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
+import { HomeHero } from "../home-hero";
+import { AppVideo } from "../app-video";
 import { useWebsiteCopy } from "../website-copy";
 import type { Product } from "@/lib/schemas";
-import type { SiteSettings, Review } from "@/lib/content-model";
+import {
+  reviewVisible,
+  type SiteSettings,
+  type Review,
+} from "@/lib/content-model";
 import { resolveTheme, themeVariables, backgroundStyle } from "@/lib/theme";
 import {
   AppIcon,
   icons,
   ProductStatus,
   StoreButtons,
+  InstallBadge,
   FeatureGrid,
   AppCard,
 } from "../products";
@@ -43,6 +50,23 @@ export function DevicePreview({
   decorative?: boolean;
 }) {
   const source = product.heroImage ?? product.screenshots[0]?.image;
+  const artwork = product.screenshots.find((s) => s.image === source);
+  if (source && artwork?.width && artwork?.height) {
+    return (
+      <div
+        className="store-artwork-stage"
+        aria-hidden={decorative || undefined}
+      >
+        <SafeImage
+          src={source}
+          alt={`${product.name} preview`}
+          width={artwork.width}
+          height={artwork.height}
+          sizes="(max-width:760px) 80vw, 380px"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className="device-stage"
@@ -266,6 +290,9 @@ export function ReviewBubble({
         } as React.CSSProperties
       }
     >
+      {review.isPlaceholder && (
+        <p className="category">Sample · not a customer review</p>
+      )}
       <div
         className="review-rating"
         aria-label={`${review.rating} out of 5 stars`}
@@ -306,21 +333,23 @@ export function ReviewBubble({
     </motion.blockquote>
   );
 }
-export function ReviewWall({ product }: { product: Product }) {
+export function ReviewWall({
+  product,
+  preview = false,
+}: {
+  product: Product;
+  preview?: boolean;
+}) {
   const reviews = product.reviews
-    .filter(
-      (r) =>
-        r.applicationId === product.id &&
-        r.featured &&
-        r.publicationStatus === "published" &&
-        r.permissionConfirmed,
-    )
+    .filter((r) => reviewVisible(r, product.id, preview))
     .sort((a, b) => a.displayOrder - b.displayOrder)
     .slice(0, product.reviewAppearance.maximum);
   return reviews.length ? (
     <>
       <p className="section-disclaimer">
-        Selected customer reviews. These do not represent an overall rating.
+        {reviews.some((r) => r.isPlaceholder)
+          ? "Design preview: sample reviews are not customer feedback and will not be published."
+          : "Selected customer reviews. These do not represent an overall rating."}
       </p>
       <div className="review-wall">
         {reviews.map((review, index) => (
@@ -349,20 +378,14 @@ const labels: Record<string, string> = {
   support: "Support",
   related: "Explore more",
 };
-export function availableSections(app: Product) {
+export function availableSections(app: Product, preview = false) {
   return app.sections.filter(
     (s) =>
       s.enabled &&
       (s.type !== "features" || app.features.some((f) => f.visible)) &&
       (s.type !== "use-cases" || app.useCases.some((u) => u.visible)) &&
       (s.type !== "reviews" ||
-        app.reviews.some(
-          (r) =>
-            r.applicationId === app.id &&
-            r.featured &&
-            r.publicationStatus === "published" &&
-            r.permissionConfirmed,
-        )) &&
+        app.reviews.some((r) => reviewVisible(r, app.id, preview))) &&
       (s.type !== "feedback" || app.feedbackEnabled) &&
       (s.type !== "interest" ||
         (app.interestEnabled &&
@@ -395,6 +418,7 @@ export function ApplicationHero({ product }: { product: Product }) {
           <h3>{product.tagline}</h3>
         )}
         <p>{product.shortDescription}</p>
+        <InstallBadge product={product} />
         <StoreButtons product={product} />
         <div className="button-row">
           <Link className="button secondary" href={`/products/${product.slug}`}>
@@ -407,6 +431,13 @@ export function ApplicationHero({ product }: { product: Product }) {
               </a>
             )}
         </div>
+        {product.videoUrl && (
+          <AppVideo
+            key={`${product.id}:${product.videoUrl}`}
+            src={product.videoUrl}
+            name={product.name}
+          />
+        )}
       </div>
       {product.heroLayout !== "compact" && <DevicePreview product={product} />}
     </div>
@@ -433,14 +464,27 @@ export function ApplicationSectionRenderer({
     case "hero":
       return <ApplicationHero product={product} />;
     case "description":
-      return <p className="large-copy">{product.description}</p>;
+      return (
+        <div className="application-description">
+          {product.description
+            .split(/\r?\n\s*\r?\n/)
+            .filter(Boolean)
+            .map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+        </div>
+      );
     case "artwork":
       return <DevicePreview product={product} />;
     case "install":
       return <StoreButtons product={product} />;
     case "screenshots":
       return product.screenshots.length ? (
-        <ScreenshotGallery key={product.id} screenshots={product.screenshots} />
+        <ScreenshotGallery
+          key={product.id}
+          screenshots={product.screenshots}
+          appearance={product.screenshotGallery}
+        />
       ) : (
         <div className="empty-gallery">
           <h3>Real screens. Coming soon.</h3>
@@ -487,7 +531,7 @@ export function ApplicationSectionRenderer({
         </div>
       );
     case "reviews":
-      return <ReviewWall product={product} />;
+      return <ReviewWall product={product} preview={preview} />;
     case "feedback":
       return (
         <FeedbackForm
@@ -569,7 +613,7 @@ export function ApplicationShowcase({
   onDraft?: (draft: FeedbackDraft) => void;
   preview?: boolean;
 }) {
-  const sections = availableSections(product);
+  const sections = availableSections(product, preview);
   const active = sections.some((s) => s.type === section)
     ? section
     : sections[0]?.type;
@@ -622,13 +666,15 @@ export function ApplicationShowcase({
                 ? "location"
                 : undefined
             }
-            onClick={() => {
+            onClick={(event) => {
               onSection(s.type);
               if (product.presentation === "continuous")
-                document.getElementById(`app-${s.type}`)?.scrollIntoView({
-                  behavior: reduced ? "instant" : "smooth",
-                  block: "start",
-                });
+                event.currentTarget.ownerDocument
+                  .getElementById(`app-${s.type}`)
+                  ?.scrollIntoView({
+                    behavior: reduced ? "instant" : "smooth",
+                    block: "start",
+                  });
             }}
           >
             {s.heading || labels[s.type]}
@@ -679,12 +725,14 @@ export function ApplicationExplorer({
   apps,
   settings,
   initialId,
+  homeHero = false,
   standalone = false,
   preview = false,
 }: {
   apps: Product[];
   settings: SiteSettings;
   initialId?: string;
+  homeHero?: boolean;
   standalone?: boolean;
   preview?: boolean;
 }) {
@@ -793,133 +841,136 @@ export function ApplicationExplorer({
   const theme = resolveTheme(app.theme, settings.theme);
   const index = apps.findIndex((a) => a.id === app.id);
   return (
-    <div
-      className={`application-explorer ${standalone ? "standalone" : ""}`}
-      ref={root}
-      id="applications"
-      data-active-application={app.id}
-    >
-      <div ref={picker} className="main-application-picker">
-        {!standalone && (
-          <div className="container">
-            <div className="explorer-heading">
-              <div>
-                <p className="eyebrow">{settings.copy.portfolioEyebrow}</p>
-                <h2>{settings.copy.portfolioTitle}</h2>
+    <>
+      {homeHero && <HomeHero product={app} settings={settings} />}
+      <div
+        className={`application-explorer ${standalone ? "standalone" : ""}`}
+        ref={root}
+        id="applications"
+        data-active-application={app.id}
+      >
+        <div ref={picker} className="main-application-picker">
+          {!standalone && (
+            <div className="container">
+              <div className="explorer-heading">
+                <div>
+                  <p className="eyebrow">{settings.copy.portfolioEyebrow}</p>
+                  <h2>{settings.copy.portfolioTitle}</h2>
+                </div>
+                <p>{settings.copy.portfolioDescription}</p>
               </div>
-              <p>{settings.copy.portfolioDescription}</p>
+              <ApplicationCarousel
+                apps={apps}
+                activeId={app.id}
+                onSelect={select}
+              />
             </div>
-            <ApplicationCarousel
+          )}
+        </div>
+        <div
+          className="application-environment"
+          style={themeVariables(theme)}
+          data-theme-background={theme.background}
+        >
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={JSON.stringify(theme)}
+              className="application-background"
+              style={backgroundStyle(theme)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.5 }}
+              aria-hidden="true"
+            >
+              <div
+                style={{
+                  background: theme.overlay,
+                  opacity:
+                    theme.backgroundType === "image" ? theme.overlayOpacity : 0,
+                }}
+              />
+            </motion.div>
+          </AnimatePresence>
+          <div className="environment-content">
+            <p className="sr-only" aria-live="polite">
+              Showing {app.name}
+            </p>
+            <ApplicationShowcase
+              product={app}
               apps={apps}
-              activeId={app.id}
-              onSelect={select}
+              settings={settings}
+              section={section}
+              onSection={setSection}
+              draft={drafts[app.id]}
+              onDraft={(draft) => setDrafts((d) => ({ ...d, [app.id]: draft }))}
+              preview={preview}
             />
           </div>
-        )}
-      </div>
-      <div
-        className="application-environment"
-        style={themeVariables(theme)}
-        data-theme-background={theme.background}
-      >
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={JSON.stringify(theme)}
-            className="application-background"
-            style={backgroundStyle(theme)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.5 }}
-            aria-hidden="true"
-          >
-            <div
-              style={{
-                background: theme.overlay,
-                opacity:
-                  theme.backgroundType === "image" ? theme.overlayOpacity : 0,
-              }}
-            />
-          </motion.div>
-        </AnimatePresence>
-        <div className="environment-content">
-          <p className="sr-only" aria-live="polite">
-            Showing {app.name}
-          </p>
-          <ApplicationShowcase
-            product={app}
-            apps={apps}
-            settings={settings}
-            section={section}
-            onSection={setSection}
-            draft={drafts[app.id]}
-            onDraft={(draft) => setDrafts((d) => ({ ...d, [app.id]: draft }))}
-            preview={preview}
-          />
         </div>
+        <AnimatePresence>
+          {floating && apps.length > 1 && (
+            <motion.aside
+              className="persistent-switcher"
+              aria-label="Persistent application switcher"
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setExpanded(false);
+              }}
+            >
+              <div className="switcher-bar">
+                <button
+                  className="icon-button"
+                  aria-label="Previous application in switcher"
+                  disabled={index === 0}
+                  onClick={() => select(apps[index - 1].id)}
+                >
+                  <ChevronLeft />
+                </button>
+                <button
+                  className="switcher-expand"
+                  aria-expanded={expanded}
+                  aria-controls="expanded-applications"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  <AppIcon product={app} />
+                  <span>
+                    {app.name}
+                    <small>Switch application</small>
+                  </span>
+                  <ChevronDown className={expanded ? "rotated" : ""} />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label="Next application in switcher"
+                  disabled={index === apps.length - 1}
+                  onClick={() => select(apps[index + 1].id)}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+              {expanded && (
+                <motion.div
+                  id="expanded-applications"
+                  className="expanded-applications"
+                  initial={reduced ? false : { opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                >
+                  <ApplicationCarousel
+                    compact
+                    apps={apps}
+                    activeId={app.id}
+                    onSelect={select}
+                  />
+                </motion.div>
+              )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </div>
-      <AnimatePresence>
-        {floating && apps.length > 1 && (
-          <motion.aside
-            className="persistent-switcher"
-            aria-label="Persistent application switcher"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setExpanded(false);
-            }}
-          >
-            <div className="switcher-bar">
-              <button
-                className="icon-button"
-                aria-label="Previous application in switcher"
-                disabled={index === 0}
-                onClick={() => select(apps[index - 1].id)}
-              >
-                <ChevronLeft />
-              </button>
-              <button
-                className="switcher-expand"
-                aria-expanded={expanded}
-                aria-controls="expanded-applications"
-                onClick={() => setExpanded(!expanded)}
-              >
-                <AppIcon product={app} />
-                <span>
-                  {app.name}
-                  <small>Switch application</small>
-                </span>
-                <ChevronDown className={expanded ? "rotated" : ""} />
-              </button>
-              <button
-                className="icon-button"
-                aria-label="Next application in switcher"
-                disabled={index === apps.length - 1}
-                onClick={() => select(apps[index + 1].id)}
-              >
-                <ChevronRight />
-              </button>
-            </div>
-            {expanded && (
-              <motion.div
-                id="expanded-applications"
-                className="expanded-applications"
-                initial={reduced ? false : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-              >
-                <ApplicationCarousel
-                  compact
-                  apps={apps}
-                  activeId={app.id}
-                  onSelect={select}
-                />
-              </motion.div>
-            )}
-          </motion.aside>
-        )}
-      </AnimatePresence>
-    </div>
+    </>
   );
 }
 export function Reveal({ children }: { children: ReactNode }) {

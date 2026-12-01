@@ -15,6 +15,7 @@ export function visibleApplications(data: Product[]) {
       ...a,
       reviews: a.reviews.filter(
         (r) =>
+          !r.isPlaceholder &&
           r.applicationId === a.id &&
           r.publicationStatus === "published" &&
           r.permissionConfirmed,
