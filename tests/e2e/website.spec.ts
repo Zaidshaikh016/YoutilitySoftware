@@ -1,0 +1,195 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("public pages fit phone, tablet and wide desktop widths", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop-chromium",
+    "Viewport matrix runs once",
+  );
+  for (const width of [320, 768, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of [
+      "/",
+      "/products",
+      "/products/checkmate",
+      "/contact",
+      "/careers/apply",
+    ]) {
+      await page.goto(route);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `${route} at ${width}px`,
+      ).toBe(true);
+    }
+  }
+});
+test("homepage, carousel and responsive layout", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Building software.",
+  );
+  const carousel = page.getByRole("region", {
+    name: "Featured applications",
+    exact: true,
+  });
+  await carousel.getByRole("button", { name: "Next slide" }).click();
+  await expect(
+    carousel.getByRole("button", { name: "Previous slide" }),
+  ).toBeEnabled();
+  const viewport = carousel.locator(".carousel-viewport");
+  await viewport.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(
+    carousel.getByRole("button", { name: "Previous slide" }),
+  ).toBeDisabled();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("navigation works on desktop and mobile", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile navigation" })
+      .getByRole("link", { name: "About", exact: true })
+      .click();
+  } else
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "About", exact: true })
+      .click();
+  await expect(page).toHaveURL("/about");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Purpose in every product.",
+  );
+});
+test("directory searches, combines filters and resets empty results", async ({
+  page,
+}) => {
+  await page.goto("/products");
+  await page.getByRole("textbox", { name: "Search products" }).fill("HistorAI");
+  await expect(page.locator(".product-grid .app-card")).toHaveCount(1);
+  await page.getByLabel("Platform", { exact: true }).selectOption("ios");
+  await expect(page.getByText("No products found.")).toBeVisible();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page.locator(".product-grid .app-card")).toHaveCount(6);
+  await page.getByLabel("Status", { exact: true }).selectOption("coming-soon");
+  await expect(page.locator(".product-grid .app-card")).toHaveCount(2);
+});
+test("dynamic product pages show honest availability and missing images", async ({
+  page,
+}) => {
+  for (const slug of [
+    "checkmate",
+    "historai",
+    "astrolens",
+    "vitai",
+    "picture-perfect",
+    "tempochat",
+  ]) {
+    await page.goto(`/products/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Real screens. Coming soon.")).toBeVisible();
+    await expect(
+      page.locator('a[href*="play.google"],a[href*="apps.apple"]'),
+    ).toHaveCount(0);
+  }
+  await page.goto("/products/not-a-product");
+  await expect(
+    page.getByRole("heading", { name: "A different direction." }),
+  ).toBeVisible();
+});
+test("forms validate locally and never claim successful submission", async ({
+  page,
+}) => {
+  await page.goto("/contact");
+  const form = page.getByRole("form", { name: "contact form preview" });
+  await form.getByRole("button", { name: "Check details locally" }).click();
+  await expect(form.getByText("Enter your full name")).toBeVisible();
+  await form.getByLabel("Full name", { exact: true }).fill("Test Person");
+  await form
+    .getByLabel("Email address", { exact: true })
+    .fill("test@example.com");
+  await form.getByLabel("Enquiry category").selectOption("Partnerships");
+  await form.getByLabel("Subject", { exact: true }).fill("A partnership");
+  await form
+    .getByLabel("Message", { exact: true })
+    .fill("We would like to discuss a potential partnership.");
+  await form.getByRole("checkbox").check();
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(request.url());
+  });
+  await form.getByRole("button", { name: "Check details locally" }).click();
+  await expect(form.getByRole("status")).toContainText(
+    "Nothing was sent or saved",
+  );
+  expect(posts).toEqual([]);
+});
+test("interest remains product-specific and marketing requires consent", async ({
+  page,
+}) => {
+  await page.goto("/products/vitai");
+  const interest = page.getByRole("form", { name: "interest form preview" });
+  await interest
+    .getByLabel("Email address", { exact: true })
+    .fill("test@example.com");
+  await interest.getByRole("button", { name: "Check details locally" }).click();
+  await expect(
+    interest.getByText("Please acknowledge the privacy notice"),
+  ).toBeVisible();
+  const mailing = page.getByRole("form", { name: "subscribe form preview" });
+  await mailing
+    .getByLabel("Email address", { exact: true })
+    .fill("test@example.com");
+  await mailing.getByRole("button", { name: "Check details locally" }).click();
+  await expect(
+    mailing.getByText("Please opt in to company marketing"),
+  ).toBeVisible();
+});
+test("invalid CV contents are rejected without uploading", async ({ page }) => {
+  await page.goto("/careers/apply");
+  const form = page.getByRole("form", { name: "careers form preview" });
+  await form.locator("input[type=file]").setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("not really a PDF"),
+  });
+  await form.getByRole("button", { name: "Check details locally" }).click();
+  await expect(
+    form.getByText("The file contents do not match the selected file type."),
+  ).toBeVisible();
+});
+test("core pages pass automated accessibility checks", async ({ page }) => {
+  for (const path of [
+    "/",
+    "/products",
+    "/products/historai",
+    "/contact",
+    "/careers/apply",
+  ]) {
+    await page.goto(path);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      result.violations,
+      `${path}: ${JSON.stringify(result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })))}`,
+    ).toEqual([]);
+  }
+});
+test("security headers and no-config indexing guard", async ({ request }) => {
+  const response = await request.get("/");
+  expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(response.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  const robots = await request.get("/robots.txt");
+  expect(await robots.text()).toContain("Disallow: /");
+});

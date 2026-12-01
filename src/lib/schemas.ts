@@ -1,0 +1,159 @@
+import { z } from "zod";
+
+export const safeUrl = z
+  .string()
+  .url()
+  .refine((value) => new URL(value).protocol === "https:", "Use an HTTPS URL");
+const asset = z
+  .string()
+  .regex(
+    /^\/(?!\/)[a-zA-Z0-9/_ .-]+\.(webp|avif|png|jpg|jpeg|svg)$/,
+    "Use a local image path",
+  );
+export const appSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  tagline: z.string(),
+  shortDescription: z.string().min(1),
+  description: z.string().min(1),
+  category: z.string(),
+  status: z.enum([
+    "released",
+    "coming-soon",
+    "in-development",
+    "beta",
+    "hidden",
+  ]),
+  featured: z.boolean(),
+  displayOrder: z.number().int(),
+  logo: asset.nullable(),
+  heroImage: asset.nullable(),
+  themeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  platforms: z.object({
+    android: safeUrl.nullable(),
+    ios: safeUrl.nullable(),
+    web: safeUrl.nullable(),
+  }),
+  betaUrl: safeUrl.nullable().default(null),
+  screenshots: z.array(
+    z.object({
+      image: asset,
+      title: z.string(),
+      description: z.string(),
+      alt: z.string().min(1),
+      width: z.number().positive(),
+      height: z.number().positive(),
+    }),
+  ),
+  features: z.array(
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      icon: z.enum(["check", "brain", "camera", "heart", "image", "message"]),
+      availability: z.enum(["planned", "available"]),
+    }),
+  ),
+  supportEmail: z.string().email().nullable(),
+  privacyPolicyUrl: safeUrl.nullable(),
+  releaseDate: z.iso.date().nullable(),
+  seo: z.object({ title: z.string(), description: z.string() }),
+});
+export const appsSchema = z.array(appSchema).superRefine((apps, ctx) => {
+  for (const key of ["id", "slug"] as const) {
+    const values = new Set<string>();
+    apps.forEach((app, index) => {
+      if (values.has(app[key]))
+        ctx.addIssue({
+          code: "custom",
+          path: [index, key],
+          message: `Duplicate product ${key}: ${app[key]}`,
+        });
+      values.add(app[key]);
+    });
+  }
+});
+export type Product = z.infer<typeof appSchema>;
+const email = z.string().trim().email("Enter a valid email address").max(254);
+const name = z.string().trim().min(2, "Enter your full name").max(120);
+const acknowledgement = z.literal(true, {
+  error: "Please acknowledge the privacy notice",
+});
+export const subscribeSchema = z.object({
+  email,
+  consent: z.literal(true, { error: "Please opt in to company marketing" }),
+});
+export const interestSchema = z.object({
+  email,
+  name: z.string().trim().max(120),
+  productId: z.string().min(1),
+  consent: acknowledgement,
+});
+export const contactSchema = z.object({
+  name,
+  email,
+  company: z.string().trim().max(160),
+  category: z.enum([
+    "General business enquiry",
+    "Partnerships",
+    "Investment and funding",
+    "Licensing",
+    "Consultancy",
+    "Press and media",
+    "Other",
+  ]),
+  subject: z.string().trim().min(3).max(180),
+  message: z
+    .string()
+    .trim()
+    .min(20, "Please write at least 20 characters")
+    .max(5000),
+  consent: acknowledgement,
+});
+const optionalUrl = z.union([z.literal(""), safeUrl]);
+export const departments = [
+  "Software Engineering",
+  "Artificial Intelligence and Machine Learning",
+  "Product Management",
+  "UI/UX Design",
+  "Marketing",
+  "Business Operations",
+  "Legal and Compliance",
+  "Data and Analytics",
+  "Consultancy",
+] as const;
+export const employmentTypes = [
+  "Permanent",
+  "Internship",
+  "Freelance",
+  "Consultancy",
+] as const;
+export const careerSchema = z.object({
+  name,
+  email,
+  phone: z.string().trim().max(40),
+  department: z.enum(departments),
+  employmentType: z.enum(employmentTypes),
+  linkedin: optionalUrl,
+  portfolio: optionalUrl,
+  message: z.string().trim().max(5000),
+  consent: acknowledgement,
+});
+export function validateCvMetadata(file: {
+  name: string;
+  size: number;
+  type: string;
+}) {
+  if (!file.size || file.size > 5 * 1024 * 1024)
+    return "Choose a non-empty CV no larger than 5 MB.";
+  if (
+    !(/\.pdf$/i.test(file.name) && file.type === "application/pdf") &&
+    !(
+      /\.docx$/i.test(file.name) &&
+      file.type ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+  )
+    return "Choose a PDF or DOCX file with the matching file type.";
+  return null;
+}

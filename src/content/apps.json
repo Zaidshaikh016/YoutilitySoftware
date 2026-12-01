@@ -1,0 +1,374 @@
+[
+  {
+    "id": "checkmate",
+    "slug": "checkmate",
+    "name": "Checkmate",
+    "category": "Productivity",
+    "tagline": "A little structure. A clearer day.",
+    "shortDescription": "A smart checklist and productivity platform designed to help you organise tasks, discover templates and share useful content.",
+    "description": "A smart checklist and productivity platform designed to help you organise tasks, discover templates and share useful content.",
+    "features": [
+      {
+        "title": "Smart checklists",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      },
+      {
+        "title": "Notes and productivity tools",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      },
+      {
+        "title": "Templates",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      },
+      {
+        "title": "Community content",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      },
+      {
+        "title": "Creator tools",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      },
+      {
+        "title": "Personal organisation",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "check",
+        "availability": "planned"
+      }
+    ],
+    "status": "released",
+    "featured": true,
+    "displayOrder": 1,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "Checkmate | Youtility Software",
+      "description": "A smart checklist and productivity platform designed to help you organise tasks, discover templates and share useful content."
+    }
+  },
+  {
+    "id": "historai",
+    "slug": "historai",
+    "name": "HistorAI",
+    "category": "Artificial Intelligence",
+    "tagline": "Your memories. Every AI.",
+    "shortDescription": "A portable AI memory platform designed to give you greater control over your personal AI context.",
+    "description": "A portable AI memory platform designed to give you greater control over your personal AI context.",
+    "features": [
+      {
+        "title": "Persistent AI memory",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "brain",
+        "availability": "planned"
+      },
+      {
+        "title": "Memory organisation",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "brain",
+        "availability": "planned"
+      },
+      {
+        "title": "Memory import and export",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "brain",
+        "availability": "planned"
+      },
+      {
+        "title": "Cross-platform AI context",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "brain",
+        "availability": "planned"
+      },
+      {
+        "title": "User-controlled personalisation",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "brain",
+        "availability": "planned"
+      }
+    ],
+    "status": "released",
+    "featured": true,
+    "displayOrder": 2,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "HistorAI | Youtility Software",
+      "description": "A portable AI memory platform designed to give you greater control over your personal AI context."
+    }
+  },
+  {
+    "id": "astrolens",
+    "slug": "astrolens",
+    "name": "AstroLens",
+    "category": "Photography and Astronomy",
+    "tagline": "A new perspective on the night.",
+    "shortDescription": "An intelligent camera application designed to help you capture and explore celestial objects and the night sky.",
+    "description": "An intelligent camera application designed to help you capture and explore celestial objects and the night sky.",
+    "features": [
+      {
+        "title": "Lunar photography",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "camera",
+        "availability": "planned"
+      },
+      {
+        "title": "Camera optimisation",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "camera",
+        "availability": "planned"
+      },
+      {
+        "title": "Astronomy-focused capture modes",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "camera",
+        "availability": "planned"
+      },
+      {
+        "title": "Sky photography tools",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "camera",
+        "availability": "planned"
+      }
+    ],
+    "status": "coming-soon",
+    "featured": true,
+    "displayOrder": 3,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "AstroLens | Youtility Software",
+      "description": "An intelligent camera application designed to help you capture and explore celestial objects and the night sky."
+    }
+  },
+  {
+    "id": "vitai",
+    "slug": "vitai",
+    "name": "VitAI",
+    "category": "Health and Wellness",
+    "tagline": "Everyday wellbeing, in focus.",
+    "shortDescription": "An AI-powered personal health and wellness companion.",
+    "description": "An AI-powered personal health and wellness companion.",
+    "features": [
+      {
+        "title": "AI health companion",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Persistent personal context",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Food scanning",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Calorie and nutrient tracking",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Activity and step tracking",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Hydration tracking",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Weight goals",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      },
+      {
+        "title": "Health diary",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "heart",
+        "availability": "planned"
+      }
+    ],
+    "status": "in-development",
+    "featured": false,
+    "displayOrder": 4,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "VitAI | Youtility Software",
+      "description": "An AI-powered personal health and wellness companion."
+    }
+  },
+  {
+    "id": "picture-perfect",
+    "slug": "picture-perfect",
+    "name": "Picture Perfect",
+    "category": "Utilities and Photography",
+    "tagline": "Picture it. Prepare it.",
+    "shortDescription": "A photography utility designed to simplify identification, passport and document photography.",
+    "description": "A photography utility designed to simplify identification, passport and document photography.",
+    "features": [
+      {
+        "title": "Guided photo capture",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "image",
+        "availability": "planned"
+      },
+      {
+        "title": "Identification photo formatting",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "image",
+        "availability": "planned"
+      },
+      {
+        "title": "Document photo preparation",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "image",
+        "availability": "planned"
+      },
+      {
+        "title": "Image adjustment tools",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "image",
+        "availability": "planned"
+      }
+    ],
+    "status": "coming-soon",
+    "featured": false,
+    "displayOrder": 5,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "Picture Perfect | Youtility Software",
+      "description": "A photography utility designed to simplify identification, passport and document photography."
+    }
+  },
+  {
+    "id": "tempochat",
+    "slug": "tempochat",
+    "name": "TempoChat",
+    "category": "Social and Communication",
+    "tagline": "Make time for connection.",
+    "shortDescription": "A social communication platform built around time-based interactions, creative communication and shared experiences.",
+    "description": "A social communication platform built around time-based interactions, creative communication and shared experiences.",
+    "features": [
+      {
+        "title": "Timed conversations",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "message",
+        "availability": "planned"
+      },
+      {
+        "title": "Social interactions",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "message",
+        "availability": "planned"
+      },
+      {
+        "title": "Creative activities",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "message",
+        "availability": "planned"
+      },
+      {
+        "title": "Direct communication",
+        "description": "Part of the product direction; availability is awaiting confirmation.",
+        "icon": "message",
+        "availability": "planned"
+      }
+    ],
+    "status": "in-development",
+    "featured": false,
+    "displayOrder": 6,
+    "logo": null,
+    "heroImage": null,
+    "themeColor": "#111111",
+    "platforms": {
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "betaUrl": null,
+    "screenshots": [],
+    "supportEmail": null,
+    "privacyPolicyUrl": null,
+    "releaseDate": null,
+    "seo": {
+      "title": "TempoChat | Youtility Software",
+      "description": "A social communication platform built around time-based interactions, creative communication and shared experiences."
+    }
+  }
+]
