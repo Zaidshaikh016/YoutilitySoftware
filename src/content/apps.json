@@ -64,6 +64,16 @@
     "seo": {
       "title": "Checkmate | Youtility Software",
       "description": "A smart checklist and productivity platform designed to help you organise tasks, discover templates and share useful content."
+    },
+    "theme": {
+      "background": "#0d1b15",
+      "backgroundType": "gradient",
+      "gradientStart": "#0d1b15",
+      "gradientEnd": "#080808",
+      "text": "#ffffff",
+      "muted": "#b7b7b7",
+      "card": "#181818",
+      "border": "#393939"
     }
   },
   {
@@ -125,6 +135,16 @@
     "seo": {
       "title": "HistorAI | Youtility Software",
       "description": "A portable AI memory platform designed to give you greater control over your personal AI context."
+    },
+    "theme": {
+      "background": "#111111",
+      "backgroundType": "gradient",
+      "gradientStart": "#111111",
+      "gradientEnd": "#080808",
+      "text": "#ffffff",
+      "muted": "#b7b7b7",
+      "card": "#181818",
+      "border": "#393939"
     }
   },
   {
@@ -180,6 +200,16 @@
     "seo": {
       "title": "AstroLens | Youtility Software",
       "description": "An intelligent camera application designed to help you capture and explore celestial objects and the night sky."
+    },
+    "theme": {
+      "background": "#101725",
+      "backgroundType": "gradient",
+      "gradientStart": "#101725",
+      "gradientEnd": "#080808",
+      "text": "#ffffff",
+      "muted": "#b7b7b7",
+      "card": "#181818",
+      "border": "#393939"
     }
   },
   {
@@ -259,6 +289,16 @@
     "seo": {
       "title": "VitAI | Youtility Software",
       "description": "An AI-powered personal health and wellness companion."
+    },
+    "theme": {
+      "background": "#14221c",
+      "backgroundType": "gradient",
+      "gradientStart": "#14221c",
+      "gradientEnd": "#080808",
+      "text": "#ffffff",
+      "muted": "#b7b7b7",
+      "card": "#181818",
+      "border": "#393939"
     }
   },
   {
@@ -314,6 +354,16 @@
     "seo": {
       "title": "Picture Perfect | Youtility Software",
       "description": "A photography utility designed to simplify identification, passport and document photography."
+    },
+    "theme": {
+      "background": "#e9e8e4",
+      "backgroundType": "gradient",
+      "gradientStart": "#e9e8e4",
+      "gradientEnd": "#fafafa",
+      "text": "#141414",
+      "muted": "#555555",
+      "card": "#ffffff",
+      "border": "#bfbfbf"
     }
   },
   {
@@ -369,6 +419,16 @@
     "seo": {
       "title": "TempoChat | Youtility Software",
       "description": "A social communication platform built around time-based interactions, creative communication and shared experiences."
+    },
+    "theme": {
+      "background": "#1d1425",
+      "backgroundType": "gradient",
+      "gradientStart": "#1d1425",
+      "gradientEnd": "#080808",
+      "text": "#ffffff",
+      "muted": "#b7b7b7",
+      "card": "#181818",
+      "border": "#393939"
     }
   }
 ]

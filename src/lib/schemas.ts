@@ -1,20 +1,71 @@
 import { z } from "zod";
+import {
+  mediaPath,
+  themeSchema,
+  sectionSchema,
+  defaultSections,
+  reviewSchema,
+  reviewAppearanceSchema,
+} from "./content-model";
 
 export const safeUrl = z
   .string()
   .url()
   .refine((value) => new URL(value).protocol === "https:", "Use an HTTPS URL");
-const asset = z
-  .string()
-  .regex(
-    /^\/(?!\/)[a-zA-Z0-9/_ .-]+\.(webp|avif|png|jpg|jpeg|svg)$/,
-    "Use a local image path",
-  );
+const asset = mediaPath;
 export const appSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
-  tagline: z.string(),
+  tagline: z.string().default(""),
+  taglineVisible: z.boolean().default(true),
+  publicationStatus: z
+    .enum(["draft", "published", "archived"])
+    .default("published"),
+  theme: themeSchema.partial().default({}),
+  sections: z
+    .array(sectionSchema)
+    .refine(
+      (v) => new Set(v.map((s) => s.type)).size === v.length,
+      "Sections must be unique",
+    )
+    .default(() => defaultSections),
+  presentation: z.enum(["continuous", "tabs"]).default("continuous"),
+  heroLayout: z
+    .enum(["text-left", "image-left", "centered", "background", "compact"])
+    .default("text-left"),
+  textAlign: z.enum(["left", "center", "right"]).default("left"),
+  logoSize: z.number().min(32).max(160).default(64),
+  artworkSize: z.number().min(200).max(700).default(460),
+  logoLight: asset.nullable().default(null),
+  logoDark: asset.nullable().default(null),
+  useCases: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        description: z.string(),
+        icon: z
+          .enum(["check", "brain", "camera", "heart", "image", "message"])
+          .default("check"),
+        image: asset.nullable().default(null),
+        link: safeUrl.nullable().default(null),
+        visible: z.boolean().default(true),
+        displayOrder: z.number().int().default(0),
+      }),
+    )
+    .default([]),
+  reviews: z.array(reviewSchema).default([]),
+  reviewAppearance: reviewAppearanceSchema.default(() =>
+    reviewAppearanceSchema.parse({}),
+  ),
+  feedbackEnabled: z.boolean().default(true),
+  interestEnabled: z.boolean().default(true),
+  otherLinks: z
+    .array(z.object({ label: z.string().min(1), url: safeUrl }))
+    .default([]),
+  createdAt: z.string().default(""),
+  updatedAt: z.string().default(""),
   shortDescription: z.string().min(1),
   description: z.string().min(1),
   category: z.string(),
@@ -52,12 +103,22 @@ export const appSchema = z.object({
       description: z.string(),
       icon: z.enum(["check", "brain", "camera", "heart", "image", "message"]),
       availability: z.enum(["planned", "available"]),
+      visible: z.boolean().default(true),
+      displayOrder: z.number().int().default(0),
+      image: asset.nullable().default(null),
+      link: safeUrl.nullable().default(null),
     }),
   ),
   supportEmail: z.string().email().nullable(),
   privacyPolicyUrl: safeUrl.nullable(),
   releaseDate: z.iso.date().nullable(),
-  seo: z.object({ title: z.string(), description: z.string() }),
+  seo: z.object({
+    title: z.string(),
+    description: z.string(),
+    image: asset.nullable().default(null),
+    index: z.boolean().default(true),
+    canonical: safeUrl.nullable().default(null),
+  }),
 });
 export const appsSchema = z.array(appSchema).superRefine((apps, ctx) => {
   for (const key of ["id", "slug"] as const) {

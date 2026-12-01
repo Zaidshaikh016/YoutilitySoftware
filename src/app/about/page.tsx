@@ -1,3 +1,4 @@
+import { getContent } from "@/lib/server/content-repository";
 import Link from "next/link";
 import { PageIntro } from "@/components/layout";
 import { pageMetadata } from "@/lib/seo";
@@ -6,65 +7,58 @@ export const metadata = pageMetadata(
   "Meet Youtility Software Ltd, a UK-based software company building useful digital products.",
   "/about",
 );
-export default function About() {
+export default async function About() {
+  const { settings } = await getContent();
   return (
     <>
-      <PageIntro eyebrow="About Youtility" title="Purpose in every product.">
-        <p>
-          We believe the best technology earns its place in your everyday life.
-        </p>
+      <PageIntro
+        eyebrow={settings.copy.aboutCopy1}
+        title={settings.copy.aboutCopy2}
+      >
+        <p>{settings.copy.aboutCopy3}</p>
       </PageIntro>
       <section className="dark-section section">
         <div className="container split-section">
-          <p className="eyebrow">Our perspective</p>
+          <p className="eyebrow">{settings.copy.aboutCopy4}</p>
           <div>
             <h2>
-              Start with people.
+              {settings.copy.aboutCopy5}
               <br />
-              Build with intention.
+              {settings.copy.aboutCopy6}
             </h2>
-            <p className="large-copy">
-              Youtility Software Ltd is a UK-based software company building
-              consumer applications, artificial intelligence platforms and
-              digital utilities.
-            </p>
-            <p>
-              Our mission is to develop useful, accessible and intelligent
-              digital products. From personal organisation to creative tools,
-              our portfolio explores practical ways technology can support
-              everyday life.
-            </p>
+            <p className="large-copy">{settings.copy.aboutCopy7}</p>
+            <p>{settings.copy.aboutCopy8}</p>
           </div>
         </div>
       </section>
       <section className="container section">
         <div className="section-heading">
-          <h2>What guides us.</h2>
+          <h2>{settings.copy.aboutCopy9}</h2>
         </div>
         <div className="feature-grid">
           <article>
-            <h3>Usefulness first</h3>
-            <p>Start with a clear purpose and build around what people need.</p>
+            <h3>{settings.copy.aboutCopy10}</h3>
+            <p>{settings.copy.aboutCopy11}</p>
           </article>
           <article>
-            <h3>Considered simplicity</h3>
-            <p>Make complexity easier to navigate through thoughtful design.</p>
+            <h3>{settings.copy.aboutCopy12}</h3>
+            <p>{settings.copy.aboutCopy13}</p>
           </article>
           <article>
-            <h3>Room for possibility</h3>
-            <p>Explore new ideas with curiosity and develop them with care.</p>
+            <h3>{settings.copy.aboutCopy14}</h3>
+            <p>{settings.copy.aboutCopy15}</p>
           </article>
         </div>
       </section>
       <section className="career-band">
         <div className="container">
-          <h2>Let’s build something useful.</h2>
+          <h2>{settings.copy.aboutCopy16}</h2>
           <div className="button-row">
             <Link href="/products" className="button">
-              Explore our work
+              {settings.copy.aboutCopy17}
             </Link>
             <Link href="/contact" className="button secondary">
-              Get in touch
+              {settings.copy.aboutCopy18}
             </Link>
           </div>
         </div>

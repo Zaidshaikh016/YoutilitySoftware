@@ -1,3 +1,4 @@
+import { getContent } from "@/lib/server/content-repository";
 import { PageIntro } from "@/components/layout";
 import { FormPreview } from "@/components/forms";
 import { pageMetadata } from "@/lib/seo";
@@ -9,14 +10,15 @@ export const metadata = {
   ),
   robots: { index: false, follow: false },
 };
-export default function Apply() {
+export default async function Apply() {
+  const { settings } = await getContent();
   return (
     <>
-      <PageIntro eyebrow="Future opportunities" title="Introduce yourself.">
-        <p>
-          Tell us where your interests and experience could contribute.
-          Applications are not yet being collected.
-        </p>
+      <PageIntro
+        eyebrow={settings.copy.careers_applyCopy1}
+        title={settings.copy.careers_applyCopy2}
+      >
+        <p>{settings.copy.careers_applyCopy3}</p>
       </PageIntro>
       <section className="container section-bottom narrow">
         <FormPreview kind="careers" />

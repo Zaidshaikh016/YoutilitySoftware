@@ -1,51 +1,48 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/layout";
 import { departments } from "@/lib/schemas";
-import { jobs } from "@/lib/jobs";
+import { getContent } from "@/lib/server/content-repository";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata(
   "Careers",
   "Bring your perspective to future opportunities at Youtility Software.",
   "/careers",
 );
-export default function Careers() {
+export default async function Careers() {
+  const { settings } = await getContent();
+  const content = await getContent();
+  const jobs = content.jobs.filter((j) => j.active);
   return (
     <>
-      <PageIntro eyebrow="Careers at Youtility" title="Good ideas need people.">
-        <p>
-          Engineers, designers, thinkers and problem-solvers. We’re interested
-          in the perspectives that make useful products possible.
-        </p>
+      <PageIntro
+        eyebrow={settings.copy.careersCopy1}
+        title={content.settings.copy.careersPageTitle}
+      >
+        <p>{settings.copy.careersCopy2}</p>
       </PageIntro>
       <section className="dark-section section">
         <div className="container split-section">
           <div>
-            <p className="eyebrow">How we want to work</p>
+            <p className="eyebrow">{settings.copy.careersCopy3}</p>
             <h2>
-              Curiosity.
+              {settings.copy.careersCopy4}
               <br />
-              Care. Craft.
+              {settings.copy.careersCopy5}
             </h2>
           </div>
           <div>
-            <p className="large-copy">
-              Our ambition is to create an environment where thoughtful
-              questions and considered decisions lead to better software.
-            </p>
-            <p>
-              We value clear communication, accessible experiences and taking
-              responsibility for the details. These principles guide the company
-              we’re building.
-            </p>
+            <p className="large-copy">{settings.copy.careersCopy6}</p>
+            <p>{settings.copy.careersCopy7}</p>
           </div>
         </div>
       </section>
       <section className="container section">
         <div className="section-heading">
-          <h2>Find your area.</h2>
+          <h2>{settings.copy.careersCopy8}</h2>
           <p>
-            Different disciplines.
-            <br />A shared interest in useful technology.
+            {settings.copy.careersCopy9}
+            <br />
+            {settings.copy.careersCopy10}
           </p>
         </div>
         <div className="department-grid">
@@ -56,31 +53,31 @@ export default function Careers() {
       </section>
       <section className="container section-bottom">
         <div className="section-heading">
-          <h2>Opportunities.</h2>
+          <h2>{settings.copy.careersCopy11}</h2>
         </div>
         {jobs.length ? (
           jobs.map((job) => (
             <article className="job-card" key={job.id}>
               <h3>{job.title}</h3>
               <p>
-                {job.department} · {job.location} · {job.employmentType}
+                {job.department}
+                {settings.copy.careersCopy12}
+                {job.location}
+                {settings.copy.careersCopy13}
+                {job.employmentType}
               </p>
               <p>{job.description}</p>
               <Link className="text-link" href="/careers/apply">
-                View application form
+                {settings.copy.careersCopy14}
               </Link>
             </article>
           ))
         ) : (
           <div className="empty-state">
-            <h3>No active vacancies right now.</h3>
-            <p>
-              Future opportunities may include permanent roles, internships,
-              freelance work and consultancy. Speculative applications will open
-              when our recruitment system is ready.
-            </p>
+            <h3>{settings.copy.careersCopy15}</h3>
+            <p>{settings.copy.careersCopy16}</p>
             <Link href="/careers/apply" className="button">
-              Preview a speculative application
+              {settings.copy.careersCopy17}
             </Link>
           </div>
         )}

@@ -1,32 +1,75 @@
-# Phase 2 design — not implemented or connected
+# Backend setup and operating contract
 
-Keep public products as validated static content. Introduce server-only service modules and route handlers for `/api/subscribe`, `/api/interest`, `/api/contact`, `/api/careers/apply`, confirmation and unsubscribe. Frontend previews must be replaced with verified server workflows before accepting data.
+No remote backend has been provisioned or tested. These instructions are for a separately approved staging project first.
 
-## Data and authorization
+## Database and administrator setup
 
-Create reviewed migrations in `supabase/migrations` for subscribers, product_interest, business_enquiries, career_applications and email_logs. Use the fields in the original brief, normalized email uniqueness, product/email uniqueness, state constraints, foreign keys where appropriate and expiry indexes. Enable RLS on every table with no anonymous read/write/update/delete policies. Server-only privileged operations validate all inputs. Service role keys never reach client bundles. Use a separate website project unless shared isolation is explicitly reviewed.
+Apply `supabase/migrations/202612010001_content_platform.sql`, then `202612010002_publication_safety.sql` using the Supabase SQL editor or migration CLI. Do not apply them to an unrelated production project. The migrations create:
 
-## Request and notification pipeline
+- website_admins, application drafts, published_applications, application_versions, website_settings, media_assets, job_listings and audit_events;
+- private submissions, subscriptions, email_outbox and durable rate_limits;
+- optimistic save, publish, withdraw, job replacement, referenced-media deletion and rate-limit functions;
+- private website-media and recruitment-quarantine storage buckets.
 
-Bound body sizes; validate origin, Turnstile and durable rate limits; validate and normalize with shared Zod schemas; reject header injection and unknown/hidden product IDs. Write a durable record first, then enqueue a notification with retry and idempotency. Public responses expose no internal errors and do not enumerate subscribers. Logs use record IDs/statuses, not message bodies or personal data.
+Disable public signup in Supabase Auth. Invite the founder through the trusted project administration interface, verify the user's UUID, then insert that UUID into website_admins using the SQL console. There is no public self-enrolment route. Do not add membership based only on an email supplied by a browser.
 
-General marketing and product launch interest have separate consent records. Confirmation/unsubscribe tokens must be cryptographically random, hashed at rest, scoped and expiry-limited. Record consent version/timestamp and subscription state. Make confirmation and unsubscribe idempotent. Never send campaigns from development.
+Anonymous clients can read published application documents, published website settings and active jobs. They cannot read draft columns, private submissions, subscriber records, audit events or storage objects. The public repository intentionally uses the anonymous role even on the server. Administration verifies the Auth user with getUser and checks membership. Mutations also check same origin, validate schemas and apply durable rate limits.
 
-## CV quarantine and scanning
+After migrations, import existing content into an EMPTY approved project using `npx tsx scripts/seed.ts` with server environment variables set and WEBSITE_SEED_APPROVED=true. This imports application drafts and the initial public corporate settings; it refuses to overwrite an existing portfolio. Do not leave the seed flag enabled. Sign in at /admin, review each draft and publish it. Until published, imported applications are absent from public listings.
 
-1. Validate size ≤5 MB, filename extension, MIME, signature and full structure server-side. DOCX requires bounded ZIP parsing and expected OOXML entries, not just ZIP magic; reject archive bombs/encrypted or malformed payloads as appropriate.
-2. Generate a random object ID. Store in a private quarantine bucket with no public policies; never use supplied filenames as paths.
-3. Persist application with `cv_scan_status=pending`, retention expiry and private object reference. No recruiter URL or attachment at this stage.
-4. A restricted scanning worker retrieves the object, scans with an approved malware service and records scanner/version/result. Authenticate callbacks. Errors/timeouts remain quarantined and inaccessible.
-5. Only clean results move to recruiter-accessible private storage or receive access authorization. Infected files stay inaccessible and follow the approved deletion policy.
-6. Authenticated recruiters with explicit roles request short-lived signed URLs only after server-side authorization and clean-scan checks. Audit access. Notification emails contain a protected review link, never a CV attachment.
+## Environment variables
 
-The recruitment placeholder mailbox must be confirmed before notifications are enabled. An unconfirmed address must fail closed.
+| Variable | Purpose |
+| --- | --- |
+| NEXT_PUBLIC_SITE_URL | Verified HTTPS canonical origin; also confirmation/callback host |
+| SUPABASE_URL | Dedicated website project URL |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY | Public anonymous/publishable database key; RLS is mandatory |
+| SUPABASE_SERVICE_ROLE_KEY | Server-only privileged key; never expose to browser |
+| WEBSITE_FORMS_ENABLED | Explicit `true` enables eligible configured forms; default false |
+| RESEND_API_KEY / EMAIL_FROM | Server-only mail credential and verified sender |
+| BUSINESS_ENQUIRY_EMAIL | Confirmed business notification recipient |
+| NEXT_PUBLIC_TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY | Widget key and server verification secret for the correct domain |
+| RECRUITMENT_EMAIL / RECRUITMENT_RECIPIENT_CONFIRMED | Confirmed recruitment recipient and explicit `true` acknowledgment |
+| RECRUITMENT_RETENTION_DAYS | Approved integer from 1 to 3650; no invented default |
+| CV_SCANNER_URL / CV_SCANNER_SECRET | Approved HTTPS scan endpoint and strong shared callback credential |
+| MAINTENANCE_SECRET | Strong server-only credential for scheduled cleanup/retries |
+| ADMIN_LOCAL_PREVIEW | Only honoured with development NODE_ENV; prefer dev:admin script |
+| WEBSITE_SEED_APPROVED | One-time import acknowledgment, not needed by runtime |
 
-## Retention and deletion
+Configure secrets through deployment settings or untracked local environment files. The seed script reads process environment; it does not load .env.local automatically. No real values belong in source, documentation, screenshots or chat.
 
-The founder must approve retention durations; do not invent a company policy. Store an explicit expiry per application. A scheduled server task selects expired records, deletes quarantined/clean objects, then removes or anonymizes related records according to the approved policy. Retry failures safely and log non-personal audit identifiers. Document rights requests, backups, processor deletion and recovery windows before launch.
+## Publication and media
 
-## Required tests
+The editor saves application drafts with expected revision. Publication locks the draft, checks revision, removes reviews without matching application/permission/published status, then atomically writes the public snapshot and version/audit records. Withdraw/archive removes the public snapshot. Handlers invalidate the root layout; configured public fetches are no-store. New slugs use dynamic route fallback.
 
-Mock Supabase/Resend/Turnstile/scanner. Cover duplicate/parallel submission, rollback/outbox retry, invalid consent, expired/replayed tokens, unsubscribe, missing secrets, public RLS denial, authorization bypass, file bombs/signature mismatch, scanner unavailable/infected/clean states, signed URL expiry and retention failures. No real candidate records or emails in tests.
+Media uploads require administrator membership before parsing. Images are bounded to 10 MiB/40 megapixels, validated with Sharp, resized to at most 2400 pixels and re-encoded to WebP to remove metadata. SVG with scripts, events or external references is rejected; accepted SVG is rasterized, not served raw. Private object names are random UUIDs. /media/<uuid> authorizes published references or an administrator before issuing a 60-second signed redirect with no-store. Asset deletion refuses current draft/published references. Review historical assets manually before deletion because version snapshots are not a complete restore workflow.
+
+Host body-size limits also apply to media uploads. For deployments with lower limits than the UI supports, add a signed private direct-upload/processing gateway or reduce the supported upload size before launch.
+
+## Public forms and email
+
+The browser checks /api/forms/status. Missing configuration keeps forms visibly unavailable; local validation never claims a submission was sent. Live POST handlers require matching origin, Zod validation, Turnstile verification for the configured hostname and durable per-email rate limiting. Product-specific requests must refer to a published application. Private records are written before notification. Email notifications contain a protected admin link and record ID, never CV attachments or enquiry bodies.
+
+Subscriptions are normalized and unique by email/scope. Company updates and application launch interest have separate scopes. A 32-byte random confirmation token is hashed at rest and expires after 24 hours. Unsubscribe uses a separate hashed token. Email links open a confirmation page; only an explicit POST changes preferences, avoiding email link-scanner side effects. Failed confirmation delivery is recorded and asks the visitor to retry; notification delivery retries reuse the same queue item and idempotency key, with five attempts maximum. No marketing broadcast or campaign sender is implemented.
+
+## CV scanner contract
+
+Recruitment stays disabled without all recruitment configuration. The multipart handler validates PDF/DOCX metadata and size (5 MiB), PDF header/EOF or bounded DOCX ZIP directory structure; encrypted archives, macros, excessive entries and expanded sizes are rejected. This is structural validation, not a substitute for malware scanning. The object goes to private quarantine under a random name; the application stores a scan status and approved retention expiry.
+
+The website POSTs to CV_SCANNER_URL with `Authorization: Bearer <CV_SCANNER_SECRET>` and JSON:
+
+```json
+{"applicationId":"submission-uuid","bucket":"recruitment-quarantine","path":"random-object.pdf","callback":"https://verified-origin/api/scanner/callback"}
+```
+
+The independently deployed scanner must retrieve the object using its approved restricted server identity, perform actual malware scanning, and POST `{ "applicationId": "submission-uuid", "status": "clean" }` (or infected/error) to the callback with the same authenticated bearer header. The website does not implement or provision a scanner. Terminal clean/infected results are not overwritten by sequential replays. Error/timeout remains quarantined; operators must retry or delete according to policy. A conditional status update prevents concurrent terminal callback overwrites; scanner provenance/version retention still requires staging hardening.
+
+Only authenticated website administrators can request /api/admin/cv/<id>, and only clean, non-expired records produce a 60-second signed download. Access is audited. Recruitment notifications are sent only after clean scanning and confirmed recipient configuration.
+
+A deployment host must accept the entire multipart request or use a separate private direct-upload flow. The application-level 5 MiB limit does not override host limits. Verify this before enabling recruitment.
+
+## Maintenance and acceptance
+
+After policy approval, configure an external scheduler to POST /api/maintenance with `Authorization: Bearer <MAINTENANCE_SECRET>`. It deletes expired CV objects before deleting their records, cleans expired rate-limit entries and retries pending notifications in bounded batches. No scheduler was created. Monitor failures and queue backlog; confirmation failures and scanner retries require operator handling.
+
+Before enabling collection, test RLS through actual anonymous/authenticated Supabase clients; draft isolation; authenticated upload/save/publish/new slug/withdraw; unique slugs and revision conflicts; confirmation expiry/unsubscribe; clean/infected/error callbacks; signed URL expiry; delivery retry; malformed files; and retention failures. Use synthetic staging records. Approve non-recruitment retention, privacy notices and backup deletion handling as well. The local PGlite tests exercise the migrations, but cannot prove Supabase Auth, PostgREST, storage or deployment configuration.

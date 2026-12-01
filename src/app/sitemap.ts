@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/lib/products";
+import { getContent } from "@/lib/server/content-repository";
 import { siteUrl } from "@/lib/seo";
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { applications: products } = await getContent();
   return siteUrl
     ? [
         "",
@@ -13,7 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         "/privacy",
         "/terms",
         "/legal",
-        ...products.map((p) => `/products/${p.slug}`),
+        ...products
+          .filter((p) => p.seo.index)
+          .map((p) => `/products/${p.slug}`),
       ].map((path) => ({ url: `${siteUrl}${path}` }))
     : [];
 }
