@@ -224,49 +224,49 @@
       {
         "title": "AI health companion",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "brain",
         "availability": "planned"
       },
       {
         "title": "Persistent personal context",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "user",
         "availability": "planned"
       },
       {
         "title": "Food scanning",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "scan",
         "availability": "planned"
       },
       {
         "title": "Calorie and nutrient tracking",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "utensils",
         "availability": "planned"
       },
       {
         "title": "Activity and step tracking",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "footprints",
         "availability": "planned"
       },
       {
         "title": "Hydration tracking",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "droplet",
         "availability": "planned"
       },
       {
         "title": "Weight goals",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "scale",
         "availability": "planned"
       },
       {
         "title": "Health diary",
         "description": "Part of the product direction; availability is awaiting confirmation.",
-        "icon": "heart",
+        "icon": "notebook",
         "availability": "planned"
       }
     ],

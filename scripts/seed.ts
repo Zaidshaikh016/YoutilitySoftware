@@ -15,7 +15,7 @@ async function main() {
     { auth: { persistSession: false } },
   );
   const existing = await db.from("applications").select("id").limit(1);
-  if (existing.error) throw new Error("Apply both migrations before seeding.");
+  if (existing.error) throw new Error("Apply all migrations before seeding.");
   if (existing.data?.length)
     throw new Error("Refusing to overwrite an existing portfolio.");
   const apps = appsSchema.parse(
@@ -24,27 +24,13 @@ async function main() {
   const settings = settingsSchema.parse(
     JSON.parse(readFileSync("src/content/settings.json", "utf8")),
   );
-  const saved = await db
-    .from("applications")
-    .insert(
-      apps.map((app) => ({
-        id: app.id,
-        slug: app.slug,
-        draft: { ...app, publicationStatus: "draft" },
-        state: "draft",
-        revision: 1,
-      })),
-    );
+  const saved = await db.rpc("bootstrap_website", {
+    p_apps: apps,
+    p_settings: settings,
+  });
   if (saved.error)
     throw new Error(
-      "Application import failed; inspect the project before retrying.",
-    );
-  const configuration = await db
-    .from("website_settings")
-    .upsert({ id: "global", draft: settings, published: settings });
-  if (configuration.error)
-    throw new Error(
-      "Settings import failed; applications were imported. Recover settings separately.",
+      "Import failed. Confirm all migrations are applied and the website content tables are empty. No partial import was committed.",
     );
   console.log(
     "Imported application drafts and initial public website settings. Review and publish each application in the authenticated editor.",

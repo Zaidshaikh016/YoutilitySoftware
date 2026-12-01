@@ -69,6 +69,18 @@ test("tabs support keyboard navigation and cap matching approved reviews at six"
   await tabs.getByRole("tab", { name: "Reviews", exact: true }).click();
   await expect(page.locator(".review-bubble")).toHaveCount(6);
   await expect(page.locator(".review-bubble").first()).toBeVisible();
+  await expect(
+    page
+      .locator(".review-bubble")
+      .first()
+      .locator(".review-rating svg.lucide-star"),
+  ).toHaveCount(5);
+  await expect(
+    page
+      .locator(".review-bubble")
+      .first()
+      .locator('.review-rating svg[fill="currentColor"]'),
+  ).toHaveCount(4);
   await expect(page.locator(".review-bubble")).not.toContainText([
     "Synthetic test user 6",
   ]);

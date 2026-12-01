@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { featureIconNames } from "@/lib/icons";
 import { Plus, Copy, Archive, ChevronLeft } from "lucide-react";
 import { appSchema, type Product } from "@/lib/schemas";
 import {
@@ -237,7 +238,7 @@ export function ContentManager({
             ? {
                 ...a,
                 state,
-                revision: a.revision + 1,
+                revision: a.revision ? a.revision + 1 : 0,
                 document: { ...a.document, publicationStatus: state },
               }
             : a,
@@ -250,6 +251,32 @@ export function ContentManager({
       );
     } catch (e) {
       setStatus(String(e));
+    }
+  }
+  async function removeApplication(row: RecordRow) {
+    if (
+      !confirm(
+        `Permanently delete ${row.document.name} and its content history? This cannot be undone. Applications with private records cannot be deleted.`,
+      )
+    )
+      return;
+    try {
+      if (!local && row.revision)
+        await request({
+          action: "delete-application",
+          id: row.document.id,
+          revision: row.revision,
+        });
+      setRows((items) =>
+        items.filter((item) => item.document.id !== row.document.id),
+      );
+      setStatus(
+        local
+          ? "Application removed from this in-memory preview only."
+          : "Archived application deleted.",
+      );
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Deletion failed.");
     }
   }
   function duplicate(row: RecordRow) {
@@ -703,14 +730,7 @@ export function ContentManager({
                         <Field
                           label="Icon"
                           value={f.icon}
-                          options={[
-                            "check",
-                            "brain",
-                            "camera",
-                            "heart",
-                            "image",
-                            "message",
-                          ]}
+                          options={featureIconNames}
                           onChange={(v) =>
                             patch({
                               features: editing.features.map((x, n) =>
@@ -838,14 +858,7 @@ export function ContentManager({
                         <Field
                           label="Use case icon"
                           value={u.icon}
-                          options={[
-                            "check",
-                            "brain",
-                            "camera",
-                            "heart",
-                            "image",
-                            "message",
-                          ]}
+                          options={featureIconNames}
                           onChange={(v) =>
                             patch({
                               useCases: editing.useCases.map((x, n) =>
@@ -1550,9 +1563,17 @@ export function ContentManager({
                             </button>
                           )}
                           {row.state === "archived" ? (
-                            <button onClick={() => stateChange(row, "draft")}>
-                              Restore
-                            </button>
+                            <>
+                              <button
+                                className="admin-inline-button"
+                                onClick={() => removeApplication(row)}
+                              >
+                                Delete permanently
+                              </button>
+                              <button onClick={() => stateChange(row, "draft")}>
+                                Restore
+                              </button>
+                            </>
                           ) : (
                             <button
                               aria-label={`Archive ${row.document.name}`}

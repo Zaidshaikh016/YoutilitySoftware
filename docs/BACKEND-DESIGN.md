@@ -4,18 +4,18 @@ No remote backend has been provisioned or tested. These instructions are for a s
 
 ## Database and administrator setup
 
-Apply `supabase/migrations/202612010001_content_platform.sql`, then `202612010002_publication_safety.sql` using the Supabase SQL editor or migration CLI. Do not apply them to an unrelated production project. The migrations create:
+Apply `supabase/migrations/202612010001_content_platform.sql`, then `202612010002_publication_safety.sql`, then `202612010003_application_crud.sql` using the Supabase SQL editor or migration CLI. Do not apply them to an unrelated production project. The migrations create:
 
 - website_admins, application drafts, published_applications, application_versions, website_settings, media_assets, job_listings and audit_events;
 - private submissions, subscriptions, email_outbox and durable rate_limits;
-- optimistic save, publish, withdraw, job replacement, referenced-media deletion and rate-limit functions;
+- optimistic save, publish, withdraw, archived deletion, atomic bootstrap, job replacement, referenced-media deletion and rate-limit functions;
 - private website-media and recruitment-quarantine storage buckets.
 
 Disable public signup in Supabase Auth. Invite the founder through the trusted project administration interface, verify the user's UUID, then insert that UUID into website_admins using the SQL console. There is no public self-enrolment route. Do not add membership based only on an email supplied by a browser.
 
 Anonymous clients can read published application documents, published website settings and active jobs. They cannot read draft columns, private submissions, subscriber records, audit events or storage objects. The public repository intentionally uses the anonymous role even on the server. Administration verifies the Auth user with getUser and checks membership. Mutations also check same origin, validate schemas and apply durable rate limits.
 
-After migrations, import existing content into an EMPTY approved project using `npx tsx scripts/seed.ts` with server environment variables set and WEBSITE_SEED_APPROVED=true. This imports application drafts and the initial public corporate settings; it refuses to overwrite an existing portfolio. Do not leave the seed flag enabled. Sign in at /admin, review each draft and publish it. Until published, imported applications are absent from public listings.
+After migrations, import existing content into an EMPTY approved project using `npm run db:seed` with server environment variables set and WEBSITE_SEED_APPROVED=true. This imports application drafts and the initial public corporate settings; it refuses to overwrite existing content and rolls back the entire import on failure. Do not leave the seed flag enabled. Sign in at /admin, review each draft and publish it. Until published, imported applications are absent from public listings.
 
 ## Environment variables
 
@@ -40,7 +40,7 @@ Configure secrets through deployment settings or untracked local environment fil
 
 ## Publication and media
 
-The editor saves application drafts with expected revision. Publication locks the draft, checks revision, removes reviews without matching application/permission/published status, then atomically writes the public snapshot and version/audit records. Withdraw/archive removes the public snapshot. Handlers invalidate the root layout; configured public fetches are no-store. New slugs use dynamic route fallback.
+The editor saves application drafts with expected revision. Publication locks the draft, checks revision, removes reviews without matching application/permission/published status, then atomically writes the public snapshot and version/audit records. Withdraw/archive removes the public snapshot. An archived application can be permanently deleted with confirmation and a revision check; deletion is refused if it has private submissions or subscriptions. Its content versions are removed and the deletion is audited. Handlers invalidate the root layout; configured public fetches are no-store. New slugs use dynamic route fallback.
 
 Media uploads require administrator membership before parsing. Images are bounded to 10 MiB/40 megapixels, validated with Sharp, resized to at most 2400 pixels and re-encoded to WebP to remove metadata. SVG with scripts, events or external references is rejected; accepted SVG is rasterized, not served raw. Private object names are random UUIDs. /media/<uuid> authorizes published references or an administrator before issuing a 60-second signed redirect with no-store. Asset deletion refuses current draft/published references. Review historical assets manually before deletion because version snapshots are not a complete restore workflow.
 

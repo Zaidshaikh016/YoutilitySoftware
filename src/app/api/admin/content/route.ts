@@ -10,6 +10,11 @@ import { appSchema } from "@/lib/schemas";
 import { settingsSchema, jobSchema } from "@/lib/content-model";
 const command = z.discriminatedUnion("action", [
   z.object({
+    action: z.literal("delete-application"),
+    id: z.string(),
+    revision: z.number().int().positive(),
+  }),
+  z.object({
     action: z.literal("save"),
     document: appSchema,
     revision: z.number().int().nonnegative(),
@@ -199,6 +204,20 @@ export async function POST(request: Request) {
         p_state: input.state,
       });
       if (result.error) throw result.error;
+    }
+    if (input.action === "delete-application") {
+      const result = await db.rpc("delete_archived_application", {
+        p_id: input.id,
+        p_revision: input.revision,
+      });
+      if (result.error)
+        return NextResponse.json(
+          {
+            error:
+              "Deletion refused. Reload the current archived version. Applications with private records must remain archived.",
+          },
+          { status: 409 },
+        );
     }
     if (input.action === "settings") {
       const result = await db.from("website_settings").upsert({

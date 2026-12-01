@@ -85,6 +85,10 @@ test("migrations enforce private drafts, admin publication, review privacy and r
     await db.exec(
       `set role authenticated;set request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';`,
     );
+    await assert.rejects(
+      () => db.query("select delete_archived_application('test',2)"),
+      /Archive before deleting/,
+    );
     await db.query("select withdraw_application($1,$2)", ["test", "archived"]);
     await db.exec("set role anon");
     assert.equal(
@@ -96,6 +100,65 @@ test("migrations enforce private drafts, admin publication, review privacy and r
       0,
     );
     assert.equal((await db.query("select * from submissions")).rows.length, 0);
+    await assert.rejects(
+      () => db.query("select delete_archived_application('test',3)"),
+      /permission denied/,
+    );
+    await db.exec(
+      "set role authenticated;set request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';",
+    );
+    await assert.rejects(
+      () => db.query("select delete_archived_application('test',3)"),
+      /Forbidden/,
+    );
+    await db.exec(
+      "set request.jwt.claim.sub='00000000-0000-0000-0000-000000000001';",
+    );
+    await assert.rejects(
+      () => db.query("select delete_archived_application('test',99)"),
+      /Revision conflict/,
+    );
+    await db.exec(
+      "insert into subscriptions(email,scope) values('synthetic@example.com','test');",
+    );
+    await assert.rejects(
+      () => db.query("select delete_archived_application('test',3)"),
+      /private records/,
+    );
+    await db.exec("delete from subscriptions where scope='test';");
+    await db.query("select delete_archived_application('test',3)");
+    assert.equal((await db.query("select * from applications")).rows.length, 0);
+    assert.equal(
+      (await db.query("select * from application_versions")).rows.length,
+      0,
+    );
+    await assert.rejects(
+      () => db.query("select bootstrap_website('[]','{}')"),
+      /permission denied/,
+    );
+    await db.exec("delete from website_settings;set role service_role;");
+    await assert.rejects(
+      () =>
+        db.query("select bootstrap_website($1,$2)", [
+          JSON.stringify([{ id: "duplicate" }, { id: "duplicate" }]),
+          "{}",
+        ]),
+      /duplicate key/,
+    );
+    assert.equal((await db.query("select * from applications")).rows.length, 0);
+    await db.query("select bootstrap_website($1,$2)", [
+      JSON.stringify([document]),
+      JSON.stringify({ name: "Test website" }),
+    ]);
+    assert.equal((await db.query("select * from applications")).rows.length, 1);
+    assert.equal(
+      (await db.query("select * from published_applications")).rows.length,
+      0,
+    );
+    await assert.rejects(
+      () => db.query("select bootstrap_website('[]','{}')"),
+      /already exists/,
+    );
     await db.exec("reset role");
     const buckets = await db.query<{ public: boolean }>(
       "select public from storage.buckets",

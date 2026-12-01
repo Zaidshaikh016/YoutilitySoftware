@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { featureIconNames } from "./icons";
 import {
   mediaPath,
   themeSchema,
@@ -45,9 +46,7 @@ export const appSchema = z.object({
         id: z.string(),
         title: z.string(),
         description: z.string(),
-        icon: z
-          .enum(["check", "brain", "camera", "heart", "image", "message"])
-          .default("check"),
+        icon: z.enum([...featureIconNames, "heart"]).default("check"),
         image: asset.nullable().default(null),
         link: safeUrl.nullable().default(null),
         visible: z.boolean().default(true),
@@ -101,7 +100,7 @@ export const appSchema = z.object({
     z.object({
       title: z.string(),
       description: z.string(),
-      icon: z.enum(["check", "brain", "camera", "heart", "image", "message"]),
+      icon: z.enum([...featureIconNames, "heart"]),
       availability: z.enum(["planned", "available"]),
       visible: z.boolean().default(true),
       displayOrder: z.number().int().default(0),

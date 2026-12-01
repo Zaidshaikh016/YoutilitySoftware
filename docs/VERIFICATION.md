@@ -8,7 +8,7 @@ Verified on Windows with Node 24, installed Chrome and local Next.js production 
 | TypeScript | Passed; also checked by final production build |
 | Unit/database suite | 12 passed |
 | Production build | Passed; 31 prerendered outputs plus dynamic server routes |
-| Playwright | 33 passed, 3 intentional duplicate-work skips |
+| Playwright | 35 passed, 3 intentional duplicate-work skips |
 | Actual development admin smoke | Passed; editable title rendered inside the real iframe; zero page errors |
 | Carousel drag smoke at 390px | Passed; selection changed from Checkmate to HistorAI |
 | Automated axe checks | Passed for tested core pages on desktop/mobile |
@@ -17,7 +17,7 @@ The three Playwright skips avoid recapturing screenshots, repeating the desktop 
 
 Coverage includes responsive widths 320/768/1440/1920; navigation; filters; conditional installation links; screenshot dialog focus/keyboard/fallback; URL and selected application synchronisation; theme and feedback association; rapid switches; persistent navigation; draft preservation; reduced motion; keyboard tabs; six-review cap; same-component editor preview; local validation; malformed CV preview; and unconfigured production admin/API denial.
 
-The database test executes the actual two migrations in isolated PGlite/PostgreSQL with mocked Supabase auth/storage schemas and pgcrypto. It verifies anonymous draft/settings/submission denial, non-admin mutation denial, genuine-review publication filtering, revision conflicts, archive withdrawal and private bucket configuration. It does not exercise live Supabase Auth, PostgREST or Storage.
+The database test executes the actual three migrations in isolated PGlite/PostgreSQL with mocked Supabase auth/storage schemas and pgcrypto. It verifies anonymous draft/settings/submission denial, non-admin mutation denial, genuine-review publication filtering, revision conflicts, archive withdrawal and private bucket configuration. It does not exercise live Supabase Auth, PostgREST or Storage.
 
 ## Lighthouse
 
@@ -43,3 +43,7 @@ Raw reports and updated desktop/mobile/explorer/editor screenshots are supplied 
 Supabase login/session refresh, actual hosted RLS and storage, real media uploads and publication, Resend delivery and retries, Turnstile challenges, double-opt-in delivery, malware scanning, CV downloads and retention scheduling need the approved dedicated project and services. No infrastructure was created. No production deployment or live data collection occurred.
 
 No full Safari/Firefox/physical-device or manual screen-reader audit was performed. Recruitment needs a host-compatible private upload transport for the promised 5 MiB limit; large media uploads face the same host constraints. Settings/jobs concurrency, private-record pagination, non-recruitment retention and historical asset restoration remain documented in ROADMAP.md.
+
+## Follow-up: icons and Supabase CRUD
+
+VitAI now uses capability-specific icons (including footsteps and hydration droplets); the editor offers the same expanded icon choices. Legacy heart values render as an activity icon. Review tests verify five star glyphs with the correct filled-star count. Migration 003 adds guarded archived deletion and a service-only atomic bootstrap. Database tests cover non-admin denial, stale revisions, published-content deletion refusal, private-record protection, successful archived deletion, duplicate-import rollback and repeat-import refusal. The initial import no longer refers to a nonexistent applications.slug column. Live application of these migrations still requires the connected dedicated Supabase project.

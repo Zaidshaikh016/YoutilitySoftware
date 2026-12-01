@@ -1,0 +1,15 @@
+export const featureIconNames = [
+  "check",
+  "brain",
+  "camera",
+  "image",
+  "message",
+  "activity",
+  "footprints",
+  "droplet",
+  "scan",
+  "utensils",
+  "scale",
+  "notebook",
+  "user",
+] as const;

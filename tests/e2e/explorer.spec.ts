@@ -133,3 +133,23 @@ test("capture updated desktop and mobile design", async ({ page }, info) => {
   await page.locator(".application-hero").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "../youtility-explorer.png" });
 });
+
+test("VitAI features use capability icons instead of hearts", async ({
+  page,
+}) => {
+  await page.goto("/?app=vitai");
+  const features = page.locator('[data-section="features"]');
+  await expect(features.locator("svg.lucide-heart")).toHaveCount(0);
+  await expect(
+    features
+      .locator("article")
+      .filter({ hasText: "Activity and step tracking" })
+      .locator("svg.lucide-footprints"),
+  ).toHaveCount(1);
+  await expect(
+    features
+      .locator("article")
+      .filter({ hasText: "Hydration tracking" })
+      .locator("svg.lucide-droplet"),
+  ).toHaveCount(1);
+});

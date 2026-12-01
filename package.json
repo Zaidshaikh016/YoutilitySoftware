@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
     "test:e2e": "playwright test",
-    "dev:admin": "node scripts/dev-admin.mjs"
+    "dev:admin": "node scripts/dev-admin.mjs",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
