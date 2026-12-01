@@ -10,7 +10,9 @@ export function parseProducts(data: unknown) {
 }
 export function publicProducts(apps: Product[]) {
   return apps
-    .filter((app) => app.status !== "hidden")
+    .filter(
+      (app) => app.status !== "hidden" && app.publicationStatus === "published",
+    )
     .sort((a, b) => a.displayOrder - b.displayOrder);
 }
 export const products = publicProducts(parseProducts(rawApps));

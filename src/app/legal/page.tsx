@@ -1,4 +1,4 @@
-import company from "@/content/company.json";
+import { getContent } from "@/lib/server/content-repository";
 import { LegalPage } from "@/components/legal-page";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata(
@@ -6,29 +6,25 @@ export const metadata = pageMetadata(
   "Company disclosures and legal information for Youtility Software Ltd.",
   "/legal",
 );
-export default function Legal() {
+export default async function Legal() {
+  const { settings } = await getContent();
   return (
-    <LegalPage title="Company information.">
-      <h2>{company.name}</h2>
+    <LegalPage title={settings.copy.legalCopy1}>
+      <h2>{settings.name}</h2>
       <dl>
-        <dt>Company registration number</dt>
-        <dd>{company.registrationNumber ?? "Awaiting verified details."}</dd>
-        <dt>Registered office</dt>
-        <dd>{company.registeredOffice ?? "Awaiting verified details."}</dd>
-        <dt>Business contact</dt>
+        <dt>{settings.copy.legalCopy2}</dt>
+        <dd>{settings.registrationNumber ?? "Awaiting verified details."}</dd>
+        <dt>{settings.copy.legalCopy3}</dt>
+        <dd>{settings.registeredOffice ?? "Awaiting verified details."}</dd>
+        <dt>{settings.copy.legalCopy4}</dt>
         <dd>
-          <a href={`mailto:${company.businessEmail}`}>
-            {company.businessEmail}
+          <a href={`mailto:${settings.businessEmail}`}>
+            {settings.businessEmail}
           </a>
         </dd>
       </dl>
-      <h2>Before production launch</h2>
-      <p>
-        The company’s registration jurisdiction, number, registered office and
-        any required additional disclosures must be verified and added. The
-        typographic logo is temporary. Product artwork is illustrative until
-        official assets are supplied.
-      </p>
+      <h2>{settings.copy.legalCopy5}</h2>
+      <p>{settings.copy.legalCopy6}</p>
     </LegalPage>
   );
 }

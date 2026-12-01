@@ -8,7 +8,12 @@ const env = { ...process.env };
 if (process.platform === "win32") env.UV_THREADPOOL_SIZE = "1";
 const result = spawnSync(
   process.execPath,
-  [require.resolve("next/dist/bin/next"), "build", ...process.argv.slice(2)],
+  [
+    require.resolve("next/dist/bin/next"),
+    "build",
+    ...(process.platform === "win32" ? ["--webpack"] : []),
+    ...process.argv.slice(2),
+  ],
   { stdio: "inherit", env },
 );
 if (result.error) throw result.error;

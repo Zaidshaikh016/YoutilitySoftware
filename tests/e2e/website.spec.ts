@@ -32,18 +32,18 @@ test("homepage, carousel and responsive layout", async ({ page }) => {
     "Building software.",
   );
   const carousel = page.getByRole("region", {
-    name: "Featured applications",
+    name: "Application selection",
     exact: true,
   });
-  await carousel.getByRole("button", { name: "Next slide" }).click();
+  await carousel.getByRole("button", { name: "Next application" }).click();
   await expect(
-    carousel.getByRole("button", { name: "Previous slide" }),
+    carousel.getByRole("button", { name: "Previous application" }),
   ).toBeEnabled();
-  const viewport = carousel.locator(".carousel-viewport");
+  const viewport = carousel.locator(".application-carousel-viewport");
   await viewport.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(
-    carousel.getByRole("button", { name: "Previous slide" }),
+    carousel.getByRole("button", { name: "Previous application" }),
   ).toBeDisabled();
   expect(
     await page.evaluate(
@@ -57,12 +57,12 @@ test("navigation works on desktop and mobile", async ({ page, isMobile }) => {
     await page.getByRole("button", { name: "Open menu" }).click();
     await page
       .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("link", { name: "About", exact: true })
+      .getByRole("link", { name: "Company", exact: true })
       .click();
   } else
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "About", exact: true })
+      .getByRole("link", { name: "Company", exact: true })
       .click();
   await expect(page).toHaveURL("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

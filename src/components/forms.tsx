@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePublicForm } from "./public-form-connection";
 import { useId, useState, type FormEvent } from "react";
 import {
   subscribeSchema,
@@ -15,12 +16,15 @@ export function FormPreview({
   kind,
   productId = "",
   compact = false,
+  forcePreview = false,
 }: {
   kind: Kind;
   productId?: string;
   compact?: boolean;
+  forcePreview?: boolean;
 }) {
   const id = useId();
+  const connection = usePublicForm(kind, forcePreview);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const schemas = {
@@ -69,6 +73,16 @@ export function FormPreview({
       }
     }
     setErrors(next);
+    if (Object.keys(next).length === 0 && connection.enabled) {
+      try {
+        setMessage(await connection.submit(kind === "careers" ? data : values));
+      } catch (error) {
+        setMessage(
+          error instanceof Error ? error.message : "Submission failed",
+        );
+      }
+      return;
+    }
     setMessage(
       Object.keys(next).length
         ? "Please review the highlighted fields."
@@ -143,14 +157,19 @@ export function FormPreview({
       noValidate
       aria-label={`${kind} form preview`}
     >
-      <p className="form-notice">
-        {kind === "careers"
-          ? "Applications"
-          : kind === "contact"
-            ? "Enquiries"
-            : "Registrations"}{" "}
-        are not open yet. This form is a preview; nothing is sent or saved.
-      </p>
+      {!connection.enabled && (
+        <p className="form-notice">
+          {kind === "careers"
+            ? "Applications"
+            : kind === "contact"
+              ? "Enquiries"
+              : "Registrations"}{" "}
+          {forcePreview
+            ? "are disabled in this editor preview."
+            : "are not open yet."}{" "}
+          This form is a preview; nothing is sent or saved.
+        </p>
+      )}
       <div className="form-fields">
         {kind !== "subscribe" &&
           field("name", "Full name", "text", kind !== "interest")}
@@ -248,8 +267,9 @@ export function FormPreview({
         </p>
       )}
       <button type="submit" className="button secondary">
-        Check details locally
+        {connection.enabled ? "Submit" : "Check details locally"}
       </button>
+      {connection.security}
       <p role="status" className="form-status">
         {message}
       </p>

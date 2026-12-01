@@ -15,7 +15,9 @@ export function filterProducts(
   platform: string,
 ) {
   return apps
-    .filter((app) => app.status !== "hidden")
+    .filter(
+      (app) => app.status !== "hidden" && app.publicationStatus === "published",
+    )
     .sort((a, b) => a.displayOrder - b.displayOrder)
     .filter(
       (app) =>

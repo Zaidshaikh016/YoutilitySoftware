@@ -3,32 +3,54 @@ import { Header, Footer } from "@/components/layout";
 import { siteUrl } from "@/lib/seo";
 import company from "@/content/company.json";
 import "./globals.css";
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl || "http://localhost:3000"),
-  title: {
-    default: "Youtility Software — Software with purpose",
-    template: "%s | Youtility Software",
-  },
-  description: company.description,
-  robots: {
-    index: !!siteUrl && process.env.VERCEL_ENV !== "preview",
-    follow: !!siteUrl && process.env.VERCEL_ENV !== "preview",
-  },
-};
-export default function RootLayout({
+import "./platform.css";
+import { getContent } from "@/lib/server/content-repository";
+import { themeVariables, backgroundStyle } from "@/lib/theme";
+import { WebsiteCopyProvider } from "@/components/website-copy";
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getContent();
+  return {
+    metadataBase: new URL(siteUrl || "http://localhost:3000"),
+    title: {
+      default: "Youtility Software — Software with purpose",
+      template: "%s | Youtility Software",
+    },
+    description: settings.copy.companyDescription || company.description,
+    icons: settings.favicon ? { icon: settings.favicon } : undefined,
+    openGraph: settings.socialImage
+      ? { images: [settings.socialImage] }
+      : undefined,
+    robots: {
+      index: !!siteUrl && process.env.VERCEL_ENV !== "preview",
+      follow: !!siteUrl && process.env.VERCEL_ENV !== "preview",
+    },
+  };
+}
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { settings } = await getContent();
   return (
     <html lang="en-GB">
-      <body>
+      <body
+        style={{
+          ...themeVariables(settings.theme),
+          ...backgroundStyle(settings.theme),
+        }}
+      >
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <WebsiteCopyProvider copy={settings.copy}>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+        </WebsiteCopyProvider>
+        <noscript>
+          <style>{`.review-bubble { opacity: 1 !important; transform: none !important; }`}</style>
+        </noscript>
         {siteUrl && (
           <script
             type="application/ld+json"
@@ -36,9 +58,10 @@ export default function RootLayout({
               __html: JSON.stringify({
                 "@context": "https://schema.org",
                 "@type": "Organization",
-                name: company.name,
+                name: settings.name,
                 url: siteUrl,
-                description: company.description,
+                description:
+                  settings.copy.companyDescription || company.description,
               }).replace(/</g, "\\u003c"),
             }}
           />

@@ -1,44 +1,27 @@
-# Development roadmap
+# Remaining acceptance work
 
-## Phase 1 — frontend foundation
+## Implemented locally
 
-- [x] Inspect empty GitHub repository and create dedicated development branch.
-- [x] Permanent project principles, README and roadmap.
-- [x] Next.js, TypeScript, Tailwind, Zod, Embla and Lucide foundation.
-- [x] Central design tokens, responsive header/mobile navigation/footer and temporary typographic identity.
-- [x] Homepage, dynamic portfolio, featured carousel, product search and category/status/platform filters.
-- [x] Six initial entries, generated detail pages, conditional store/beta links, planned feature grids and related products.
-- [x] Screenshot carousel/lightbox component, empty and failed-image states.
-- [x] Upcoming, about, careers, contact and draft legal pages, error and 404 UI.
-- [x] Form interfaces, explicit unavailable state, local consent/data/CV validation with no transmission.
-- [x] SEO titles, descriptions, verified-origin canonicals/OG/organisation data, sharing image, sitemap and preview robots protection.
-- [x] Baseline security headers and GitHub quality workflow.
-- [x] Local lint, typecheck, unit tests and production build.
-- [x] Desktop/mobile browser tests, isolated gallery tests, automated accessibility and responsive overflow checks.
-- [ ] Final founder design/content review.
+Interactive themed explorer, persistent switcher, per-app feedback drafts, continuous/tabs renderer, genuine-review wall, visual editor and shared responsive preview; content/media/admin/form/scanner/retention server routes; Supabase migrations and isolated database authorization tests. See README and verification report.
 
-## Phase 2 — backend integration (not operational)
+## Requires approved infrastructure
 
-- [ ] Confirm isolated Supabase account/project, email sender/recipients, Turnstile and retention policy.
-- [ ] Versioned SQL migrations, RLS and private storage; no modifications to product databases.
-- [ ] Server validation, request limits, origin checks, Turnstile and durable rate limits.
-- [ ] Product interest and independent mailing list with idempotency, double opt-in, token hashing and unsubscribe.
-- [ ] Persist business enquiries before notification; delivery retry/outbox and redacted logs.
-- [ ] Recruitment private quarantine, strict file parsing, malware scan integration and authenticated recruiter access.
-- [ ] Confirm recruitment recipient before any live messages; never attach CVs to notifications.
-- [ ] Retention expiry and auditable deletion of database records, objects and related processing data.
-- [ ] Mocked backend failure, abuse, permissions and security integration tests.
+- Dedicated Supabase project, Auth administrator invitations, RLS/migrations and private storage configured and reviewed in staging.
+- Real media upload/signing/deletion, authenticated save/publish/withdraw and new-slug behaviour verified against Supabase and Vercel. Local editor intentionally does not persist.
+- Verified Resend sender and recipients, Turnstile keys/domains and real staging confirmation/unsubscribe/notification tests. No campaigns are implemented or authorized.
+- Approved malware scanning worker, authenticated callback, clean/infected/error tests, private signed download and retention schedule.
+- A CV transport compatible with the deployment host's body-size limit. The current server multipart path cannot satisfy a 5 MiB promise on a host allowing less than that.
+- Review retention for non-recruitment enquiries/feedback and subscription suppression, backup deletion, privacy rights and consent-text versioning before collection. Recruitment expiry is implemented; general records do not yet expire automatically.
 
-## Phase 3 — production readiness
+## Required founder content
 
-- [ ] Final corporate/product assets, URLs, confirmed features and company details.
-- [ ] Professional review of legal and privacy notices, including recruitment and marketing disclosures.
-- [ ] Gallery verification against actual portrait, landscape and tablet assets.
-- [ ] Manual screen-reader, Safari/Firefox, physical device and foldable testing.
-- [ ] Measure Lighthouse and real asset performance; target 90+ where practical.
-- [ ] Review CSP for live services and production HTTPS policy.
-- [ ] Founder-approved Vercel production deployment and domain configuration.
+Final light/dark corporate and product logos; actual screenshots and promotional artwork; verified release states, feature claims and store/web/beta links; genuine reviews with permission; real vacancies; canonical domain, registration details, registered office, social links and approved legal/privacy notices. Recruitment recipient and retention days must be explicitly confirmed.
 
-## Later
+## Further hardening before production
 
-- [ ] Protected CMS/admin with authentication, roles and audit logs; keep content repository abstraction.
+- End-to-end tests with isolated Supabase/Resend/Turnstile/scanner services, including concurrent form submissions, delivery failures, token expiry, scan failures and object cleanup recovery.
+- Settings and job editing currently use last-save-wins; application drafts have optimistic revision conflicts. Add revision conflict handling to settings/jobs before multiple editors operate concurrently.
+- Inbox and media library show latest 100 records; add pagination/export and approved deletion workflows before volume requires them.
+- Media deletion checks current draft/published references. Historical versions contain JSON snapshots; do not delete assets required for historical restoration. No one-click historical rollback is exposed.
+- Notifications retry at most five times; confirmation delivery failure asks the visitor to resubmit. Scanner errors stay quarantined for operator recovery. Schedule maintenance externally after approval.
+- Full manual screen-reader audit, real-device Safari/Firefox checks, deployment Lighthouse and security review. Automated checks are evidence, not certification.

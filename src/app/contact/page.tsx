@@ -1,34 +1,30 @@
+import { getContent } from "@/lib/server/content-repository";
 import { PageIntro } from "@/components/layout";
 import { FormPreview } from "@/components/forms";
 import { pageMetadata } from "@/lib/seo";
-import company from "@/content/company.json";
 export const metadata = pageMetadata(
   "Contact",
   "Business enquiries, partnerships and conversations with Youtility Software.",
   "/contact",
 );
-export default function Contact() {
+export default async function Contact() {
+  const { settings } = await getContent();
   return (
     <>
-      <PageIntro eyebrow="Let’s talk" title="A conversation starts here.">
-        <p>
-          Partnerships, new possibilities or a question about the company. We’d
-          like to hear from you.
-        </p>
+      <PageIntro
+        eyebrow={settings.copy.contactCopy1}
+        title={settings.copy.contactCopy2}
+      >
+        <p>{settings.copy.contactCopy3}</p>
       </PageIntro>
       <section className="container section-bottom split-section">
         <aside>
-          <h2>Business enquiries</h2>
-          <p>
-            For general business enquiries, use the company email below while
-            the website form is being prepared.
-          </p>
-          <a className="text-link" href={`mailto:${company.businessEmail}`}>
-            {company.businessEmail}
+          <h2>{settings.copy.contactCopy4}</h2>
+          <p>{settings.copy.contactCopy5}</p>
+          <a className="text-link" href={`mailto:${settings.businessEmail}`}>
+            {settings.businessEmail}
           </a>
-          <p className="muted">
-            Please don’t send CVs or sensitive personal information by email.
-          </p>
+          <p className="muted">{settings.copy.contactCopy6}</p>
         </aside>
         <FormPreview kind="contact" />
       </section>
