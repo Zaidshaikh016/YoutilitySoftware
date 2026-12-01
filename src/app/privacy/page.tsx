@@ -10,6 +10,17 @@ export default async function Privacy() {
   const { settings } = await getContent();
   return (
     <LegalPage title={settings.copy.privacyCopy1}>
+      <h2>Website statistics</h2>
+      <p>
+        We count page views, tab browsing visits and application download-link
+        clicks to understand how this website is used. Statistics contain the
+        page path, application, platform and event time, without query strings,
+        names or email addresses. We do not use analytics cookies, persistent
+        visitor identifiers or cross-site tracking. A short-lived daily-changing
+        network hash limits abuse; raw network addresses are not stored in
+        analytics. We honour Do Not Track where available. Counts are
+        approximate and download clicks do not confirm installations.
+      </p>
       <h2>{settings.copy.privacyCopy2}</h2>
       <p>{settings.copy.privacyCopy3}</p>
       <h2>{settings.copy.privacyCopy4}</h2>

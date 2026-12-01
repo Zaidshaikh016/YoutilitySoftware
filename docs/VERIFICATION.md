@@ -145,3 +145,13 @@ Saved through authenticated admin content API with optimistic revision check, th
 ## Render proxy regression (2026-12-01)
 - Live pre-fix same-origin empty login request incorrectly returned 403 behind Render. Added explicit configured-origin comparison without trusting forwarded headers.
 - New unit coverage rejects missing/null, attacker, HTTP downgrade, lookalike and internal origins, and verifies local fallback.
+
+- Post-fix validation: lint/typecheck/build passed; 23 unit/database tests passed; 55 Playwright tests passed, 3 intentional skips. Render release 8f0d1c7 is serving the fix.
+- HTTPS youtilitysoftware.com homepage, Checkmate and admin returned 200. Public pages contain the published Supabase video; anonymous admin has no app/video content and returns private/no-store/noindex headers. Empty same-origin login returns validation 400; unrelated-origin login returns 403. www redirects 301 preserving path/query.
+- GoDaddy .com A and www CNAME saved. .co.uk DNS remains pending GoDaddy email verification; do not report that redirect complete yet.
+
+## Website analytics (2026-12-01)
+- Added schema validation, duplicate-event protection, London date boundaries, anonymous/non-admin access tests and dashboard loading/refresh error tests.
+- Applied analytics migration through signed-in Supabase SQL editor. Live query confirmed RLS enabled, anonymous SELECT/summary disabled, authenticated INSERT disabled and initial totals zero. No synthetic production events inserted.
+
+- Validation passed: production build, lint, typecheck, 25 unit/database tests and 59 browser tests (3 intentional skips). Desktop/mobile dashboard tests cover populated totals and failed refresh recovery.

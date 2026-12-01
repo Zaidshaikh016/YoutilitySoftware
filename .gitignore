@@ -10,3 +10,5 @@ playwright-report/
 .next-test/
 
 /public/preview-video/
+
+supabase/.temp/

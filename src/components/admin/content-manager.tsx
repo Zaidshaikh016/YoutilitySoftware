@@ -27,6 +27,7 @@ import { LiveApplicationPreview } from "./live-preview";
 import { ReviewBubble } from "../explorer/application-explorer";
 import { AppIcon } from "../products";
 import { SafeImage } from "../safe-image";
+import { AnalyticsDashboard } from "./analytics-dashboard";
 type RecordRow = { document: Product; revision: number; state: string };
 type Job = ReturnType<typeof jobSchema.parse>;
 const menus = [
@@ -1596,12 +1597,14 @@ export function ContentManager({
               />
             </div>
           </>
-        ) : [
-            "Applications",
-            "Dashboard",
-            "Upcoming projects",
-            "Reviews",
-          ].includes(menu) ? (
+        ) : menu === "Dashboard" ? (
+          <AnalyticsDashboard
+            local={local}
+            names={Object.fromEntries(
+              rows.map((r) => [r.document.id, r.document.name]),
+            )}
+          />
+        ) : ["Applications", "Upcoming projects", "Reviews"].includes(menu) ? (
           <>
             <div className="admin-toolbar">
               <p>Manage applications, private drafts and published versions.</p>

@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { ContentManager } from "../../src/components/admin/content-manager";
+import { AnalyticsDashboard } from "../../src/components/admin/analytics-dashboard";
 import { ApplicationExplorer } from "../../src/components/explorer/application-explorer";
 import { appsSchema } from "../../src/lib/schemas";
 import { settingsSchema, reviewSchema } from "../../src/lib/content-model";
@@ -27,7 +28,9 @@ const fixture = {
   ),
 };
 createRoot(document.getElementById("root")!).render(
-  location.pathname.endsWith("admin") ? (
+  location.pathname.endsWith("analytics") ? (
+    <AnalyticsDashboard local={false} names={{ checkmate: "Checkmate" }} />
+  ) : location.pathname.endsWith("admin") ? (
     <ContentManager
       initialApps={apps.map((document) => ({
         document,

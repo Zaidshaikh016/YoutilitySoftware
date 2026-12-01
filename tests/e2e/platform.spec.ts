@@ -31,6 +31,63 @@ test.beforeEach(async ({ page }) => {
     }),
   );
 });
+
+test("analytics displays real response totals and handles refresh failure", async ({
+  page,
+}) => {
+  let fail = false;
+  await page.route("**/api/admin/analytics", (r) =>
+    fail
+      ? r.fulfill({ status: 503, json: { error: "Unavailable" } })
+      : r.fulfill({
+          json: {
+            startedAt: "2026-12-01T12:00:00Z",
+            today: { visits: 12, views: 25, clicks: 3 },
+            allTime: { visits: 80, views: 150, clicks: 18 },
+            days: [{ day: "2026-12-01", visits: 12, views: 25, clicks: 3 }],
+            apps: [
+              {
+                appId: "checkmate",
+                platform: "android",
+                today: 3,
+                allTime: 18,
+              },
+            ],
+            pages: [{ path: "/", today: 25, allTime: 150 }],
+          },
+        }),
+  );
+  await page.goto("/__platform-analytics");
+  await expect(
+    page.getByRole("heading", { name: "Traffic & downloads" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".analytics-metric").filter({ hasText: "Visits" }),
+  ).toContainText("80");
+  await expect(
+    page.getByRole("row").filter({ hasText: "Checkmate" }),
+  ).toContainText("Android");
+  fail = true;
+  await page.getByRole("button", { name: "Refresh statistics" }).click();
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  fail = false;
+  await page.getByRole("button", { name: "Refresh statistics" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("analytics endpoint rejects anonymous statistics access", async ({
+  request,
+}) => {
+  expect((await request.get("/api/admin/analytics")).status()).toBe(403);
+  expect(
+    (
+      await request.post("/api/analytics", {
+        headers: { origin: "https://evil.example" },
+        data: {},
+      })
+    ).status(),
+  ).toBe(403);
+});
 test("visual editor updates the shared preview and keeps local publication disabled", async ({
   page,
 }, info) => {

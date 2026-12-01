@@ -144,6 +144,8 @@ export function StoreButtons({ product }: { product: Product }) {
             className="button small"
             key={platform}
             href={url!}
+            data-install-app={product.id}
+            data-install-platform={platform}
             aria-label={
               platform === "android"
                 ? "Download for Android on Google Play (opens in a new tab)"

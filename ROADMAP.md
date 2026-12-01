@@ -62,3 +62,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Prepared canonical domain redirects and admin security/cache headers for the initial Render deployment. DNS/TLS go-live verification pending.
 
 - Fixed admin origin validation for Render TLS termination; deployment uses explicit public origins, while unconfigured local builds retain direct-origin matching.
+
+- Added private admin traffic dashboard and first-party page-view/install-click tracking with UK daily totals, all-time totals, daily history, app/platform breakdown and public privacy disclosure.

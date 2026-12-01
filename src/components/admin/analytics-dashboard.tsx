@@ -1,0 +1,208 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { AnalyticsSummary } from "@/lib/analytics";
+export function AnalyticsDashboard({
+  local,
+  names,
+}: {
+  local: boolean;
+  names: Record<string, string>;
+}) {
+  const [data, setData] = useState<AnalyticsSummary | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    if (local) return;
+    const controller = new AbortController();
+    async function load() {
+      setBusy(true);
+      setError("");
+      try {
+        const response = await fetch("/api/admin/analytics", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok)
+          throw new Error(
+            response.status === 403
+              ? "Sign in again to view analytics."
+              : "Analytics could not be loaded. Please retry.",
+          );
+        setData(await response.json());
+      } catch (e) {
+        if (!controller.signal.aborted)
+          setError(e instanceof Error ? e.message : "Analytics unavailable.");
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [local, refresh]);
+  const number = (n: number) => n.toLocaleString("en-GB");
+  return (
+    <section
+      className="analytics-dashboard"
+      aria-label="Website analytics"
+      aria-busy={busy}
+    >
+      <div className="admin-toolbar">
+        <div>
+          <p className="eyebrow">Website performance</p>
+          <h2>Traffic & downloads</h2>
+          <p>
+            Today follows Europe/London time. All-time totals start when
+            tracking was enabled.
+          </p>
+        </div>
+        <button
+          className="admin-inline-button"
+          disabled={local || busy}
+          onClick={() => setRefresh((n) => n + 1)}
+        >
+          {busy ? "Refreshing…" : "Refresh statistics"}
+        </button>
+      </div>
+      {local ? (
+        <p>
+          Analytics are available on the connected website. No sample numbers
+          are shown.
+        </p>
+      ) : (
+        <>
+          {error && <p role="alert">{error}</p>}
+          {!data && busy && <p role="status">Loading website statistics…</p>}
+          {data && (
+            <>
+              <div className="analytics-metrics">
+                {(
+                  [
+                    ["visits", "Visits"],
+                    ["views", "Page views"],
+                    ["clicks", "Install / open-link clicks"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <article className="analytics-metric" key={key}>
+                    <h3>{label}</h3>
+                    <span>Today</span>
+                    <strong>{number(data.today[key])}</strong>
+                    <p>
+                      All time <b>{number(data.allTime[key])}</b>
+                    </p>
+                  </article>
+                ))}
+              </div>
+              <p className="muted">
+                A visit is one tab’s browsing session; reloading starts a new
+                visit. These are not unique people. Clicks do not confirm app
+                installations. Admin activity, known bots and Do Not Track
+                requests are excluded where detectable.
+              </p>
+              {!data.startedAt && (
+                <p>
+                  No activity recorded yet. Statistics will appear after
+                  visitors use the public website.
+                </p>
+              )}
+              <h3>Last 30 days</h3>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <caption className="sr-only">
+                    Daily website traffic, UK dates
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Visits</th>
+                      <th scope="col">Page views</th>
+                      <th scope="col">Install / open clicks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.days.map((d) => (
+                      <tr key={d.day}>
+                        <th scope="row">{d.day}</th>
+                        <td>{number(d.visits)}</td>
+                        <td>
+                          <div
+                            className="analytics-bar"
+                            style={{
+                              width: `${Math.max(2, (d.views / Math.max(1, ...data.days.map((x) => x.views))) * 100)}%`,
+                            }}
+                          />
+                          {number(d.views)}
+                        </td>
+                        <td>{number(d.clicks)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <h3>Application links</h3>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Application</th>
+                      <th scope="col">Platform</th>
+                      <th scope="col">Today</th>
+                      <th scope="col">All time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.apps.map((a) => (
+                      <tr key={`${a.appId}-${a.platform}`}>
+                        <th scope="row">{names[a.appId] || a.appId}</th>
+                        <td>
+                          {a.platform === "ios"
+                            ? "iOS"
+                            : a.platform === "android"
+                              ? "Android"
+                              : "Web"}
+                        </td>
+                        <td>{number(a.today)}</td>
+                        <td>{number(a.allTime)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!data.apps.length && <p>No application-link clicks yet.</p>}
+              </div>
+              <h3>Most viewed pages</h3>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Page</th>
+                      <th scope="col">Today</th>
+                      <th scope="col">All time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.pages.map((p) => (
+                      <tr key={p.path}>
+                        <th scope="row">{p.path}</th>
+                        <td>{number(p.today)}</td>
+                        <td>{number(p.allTime)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {data.startedAt && (
+                <p className="muted">
+                  First recorded activity:{" "}
+                  {new Date(data.startedAt).toLocaleString("en-GB", {
+                    timeZone: "Europe/London",
+                  })}{" "}
+                  UK time.
+                </p>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

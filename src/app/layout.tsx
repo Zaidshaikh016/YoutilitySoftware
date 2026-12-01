@@ -7,6 +7,7 @@ import "./platform.css";
 import { getContent } from "@/lib/server/content-repository";
 import { themeVariables, backgroundStyle } from "@/lib/theme";
 import { WebsiteCopyProvider } from "@/components/website-copy";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 // Published content is read at request time; Supabase catches Next static bailout errors.
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,6 +50,12 @@ export default async function RootLayout({
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <AnalyticsTracker
+            enabled={
+              !!process.env.SUPABASE_URL &&
+              process.env.NODE_ENV === "production"
+            }
+          />
         </WebsiteCopyProvider>
         <noscript>
           <style>{`.review-bubble { opacity: 1 !important; transform: none !important; }`}</style>
