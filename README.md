@@ -122,3 +122,5 @@ Application video players now fit the clip's intrinsic aspect ratio (up to 560px
 
 
 Production routing: youtilitysoftware.com is canonical; .co.uk and both www aliases redirect permanently with paths and query strings preserved. Admin lives at /admin, uses existing verified Supabase administrator membership, password sign-in rate limits, HTTP-only secure cookies, and explicit no-store/noindex headers. Production secret values belong in Render environment settings, never Git.
+
+Render uses NEXT_PUBLIC_SITE_URL and its RENDER_EXTERNAL_URL as the explicit admin request-origin allowlist. This supports TLS termination without trusting arbitrary forwarded headers. Keep these values limited to this website's public origins.

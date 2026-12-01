@@ -141,3 +141,7 @@ Saved through authenticated admin content API with optimistic revision check, th
 - Confirmed Git origin and approved dedicated Render workspace. Domain nameservers are GoDaddy.
 - Added host-based permanent redirects for .co.uk/www variants and no-store/noindex admin headers. Automated regression covers path/query preservation and anonymous video upload denial.
 - Credential-value scan passed across tracked/new source; .env.local remains Gitignored.
+
+## Render proxy regression (2026-12-01)
+- Live pre-fix same-origin empty login request incorrectly returned 403 behind Render. Added explicit configured-origin comparison without trusting forwarded headers.
+- New unit coverage rejects missing/null, attacker, HTTP downgrade, lookalike and internal origins, and verifies local fallback.

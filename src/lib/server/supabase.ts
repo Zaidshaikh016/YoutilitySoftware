@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { trustedRequestOrigin } from "../request-origin";
 export const backendConfigured = () =>
   !!(
     process.env.SUPABASE_URL &&
@@ -58,6 +59,8 @@ export async function getAdministrator() {
   return data ? { user, client } : null;
 }
 export function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  return !!origin && origin === new URL(request.url).origin;
+  return trustedRequestOrigin(request, [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.RENDER_EXTERNAL_URL,
+  ]);
 }
