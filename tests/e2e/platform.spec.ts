@@ -42,9 +42,17 @@ test("analytics displays real response totals and handles refresh failure", asyn
       : r.fulfill({
           json: {
             startedAt: "2026-12-01T12:00:00Z",
-            today: { visits: 12, views: 25, clicks: 3 },
-            allTime: { visits: 80, views: 150, clicks: 18 },
-            days: [{ day: "2026-12-01", visits: 12, views: 25, clicks: 3 }],
+            today: { visitors: 9, visits: 12, views: 25, clicks: 3 },
+            allTime: { visitors: 60, visits: 80, views: 150, clicks: 18 },
+            days: [
+              {
+                day: "2026-12-01",
+                visitors: 9,
+                visits: 12,
+                views: 25,
+                clicks: 3,
+              },
+            ],
             apps: [
               {
                 appId: "checkmate",
@@ -62,8 +70,8 @@ test("analytics displays real response totals and handles refresh failure", asyn
     page.getByRole("heading", { name: "Traffic & downloads" }),
   ).toBeVisible();
   await expect(
-    page.locator(".analytics-metric").filter({ hasText: "Visits" }),
-  ).toContainText("80");
+    page.locator(".analytics-metric").filter({ hasText: "Unique visitors" }),
+  ).toContainText("60");
   await expect(
     page.getByRole("row").filter({ hasText: "Checkmate" }),
   ).toContainText("Android");

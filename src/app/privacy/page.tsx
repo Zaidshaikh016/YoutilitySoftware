@@ -15,11 +15,18 @@ export default async function Privacy() {
         We count page views, tab browsing visits and application download-link
         clicks to understand how this website is used. Statistics contain the
         page path, application, platform and event time, without query strings,
-        names or email addresses. We do not use analytics cookies, persistent
-        visitor identifiers or cross-site tracking. A short-lived daily-changing
-        network hash limits abuse; raw network addresses are not stored in
-        analytics. We honour Do Not Track where available. Counts are
-        approximate and download clicks do not confirm installations.
+        names or email addresses. If you allow visitor measurement, we save a
+        random browser identifier in local storage for up to one year and store
+        its protected hash with analytics events. This recognises repeat
+        browsers, not named people, and is not used across other websites. Use
+        Privacy preferences to decline later; this removes the identifier from
+        your browser and stops future visitor identification. Historical counts
+        remain. Without consent, events have no visitor identifier. Different
+        devices or cleared storage may count separately. We do not use
+        cross-site tracking. A short-lived daily-changing network hash limits
+        abuse; raw network addresses are not stored in analytics. We honour Do
+        Not Track where available. Counts are approximate and download clicks do
+        not confirm installations.
       </p>
       <h2>{settings.copy.privacyCopy2}</h2>
       <p>{settings.copy.privacyCopy3}</p>

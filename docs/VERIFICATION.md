@@ -155,3 +155,11 @@ Saved through authenticated admin content API with optimistic revision check, th
 - Applied analytics migration through signed-in Supabase SQL editor. Live query confirmed RLS enabled, anonymous SELECT/summary disabled, authenticated INSERT disabled and initial totals zero. No synthetic production events inserted.
 
 - Validation passed: production build, lint, typecheck, 25 unit/database tests and 59 browser tests (3 intentional skips). Desktop/mobile dashboard tests cover populated totals and failed refresh recovery.
+
+- Live Render deploy dep-dc7pgip7lnhs73ftvic0 (fe462b0) verified. A real homepage load and Checkmate Android-link click produced one visit/view/click. Authenticated admin summary returned matching totals and 30 daily rows with private/no-store headers. Anonymous summary returned 403. Signed-in administrator event returned 204 without increasing the event count. The initial one visit/click is deployment verification activity.
+
+## Unique visitor counts — 2 December 2026
+
+Random browser identity persists across refreshes with permission, expires after one year, and is hashed before database insertion. SQL counts distinct identities per UK day and across all time; legacy anonymous events remain in view totals. Production migration 20261202040636 applied transactionally via Supabase Dashboard. Unit/database checks passed (26 tests), including repeat visitors across days. Desktop/mobile browser checks cover refresh stability and withdrawal. Lint, typecheck and production build passed.
+
+Final browser suite: 61 passed, 3 intentional skips (64 cases).

@@ -83,6 +83,32 @@ test("analytics totals, London dates, idempotency and access boundaries", async 
       "select to_char('2026-06-01 23:30:00+00'::timestamptz at time zone 'Europe/London','YYYY-MM-DD') as day",
     );
     assert.equal(dates.rows[0].day, "2026-06-02");
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261202040636_unique_visitors.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      `insert into website_analytics_events(id,kind,path,visitor_id) values(gen_random_uuid(),'page_view','/',repeat('a',64)),(gen_random_uuid(),'page_view','/',repeat('a',64)),(gen_random_uuid(),'page_view','/',repeat('b',64)); insert into website_analytics_events(id,kind,path,visitor_id,created_at) values(gen_random_uuid(),'page_view','/',repeat('a',64), now()-interval '2 days'); set role authenticated; set test.admin='yes';`,
+    );
+    const unique = (
+      await db.query<{
+        value: {
+          today: { visitors: number; views: number };
+          allTime: { visitors: number; views: number };
+          days: { visitors: number }[];
+        };
+      }>("select website_analytics_summary() as value")
+    ).rows[0].value;
+    assert.equal(unique.today.visitors, 2);
+    assert.equal(unique.allTime.visitors, 2);
+    assert.equal(unique.today.views, 4);
+    assert.equal(unique.allTime.views, 6);
+    assert.equal(
+      unique.days.reduce((sum, d) => sum + d.visitors, 0),
+      3,
+    );
   } finally {
     await db.close();
   }

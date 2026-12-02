@@ -72,6 +72,11 @@ export async function POST(request: Request) {
     const { error } = await db.from("website_analytics_events").upsert(
       {
         id: event.id,
+        visitor_id: event.visitorId
+          ? createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY!)
+              .update(`visitor:${event.visitorId}`)
+              .digest("hex")
+          : null,
         kind: event.kind,
         path: event.path,
         new_visit: event.newVisit,

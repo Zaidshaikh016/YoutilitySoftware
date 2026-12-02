@@ -78,7 +78,7 @@ export function AnalyticsDashboard({
               <div className="analytics-metrics">
                 {(
                   [
-                    ["visits", "Visits"],
+                    ["visitors", "Unique visitors"],
                     ["views", "Page views"],
                     ["clicks", "Install / open-link clicks"],
                   ] as const
@@ -94,10 +94,13 @@ export function AnalyticsDashboard({
                 ))}
               </div>
               <p className="muted">
-                A visit is one tab’s browsing session; reloading starts a new
-                visit. These are not unique people. Clicks do not confirm app
-                installations. Admin activity, known bots and Do Not Track
-                requests are excluded where detectable.
+                Unique visitors count consenting browsers once per UK day and
+                once across all time, even after refreshing. Different devices,
+                private browsing, clearing storage or the one-year ID expiry can
+                count again. Visitors who decline and older anonymous views are
+                excluded from unique counts. Page views still count each load.
+                Clicks do not confirm installations. Admin activity, known bots
+                and Do Not Track requests are excluded where detectable.
               </p>
               {!data.startedAt && (
                 <p>
@@ -114,7 +117,7 @@ export function AnalyticsDashboard({
                   <thead>
                     <tr>
                       <th scope="col">Date</th>
-                      <th scope="col">Visits</th>
+                      <th scope="col">Unique visitors</th>
                       <th scope="col">Page views</th>
                       <th scope="col">Install / open clicks</th>
                     </tr>
@@ -123,7 +126,7 @@ export function AnalyticsDashboard({
                     {data.days.map((d) => (
                       <tr key={d.day}>
                         <th scope="row">{d.day}</th>
-                        <td>{number(d.visits)}</td>
+                        <td>{number(d.visitors)}</td>
                         <td>
                           <div
                             className="analytics-bar"

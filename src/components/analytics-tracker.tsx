@@ -1,23 +1,58 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import {
+  CHOICE_KEY,
+  VISITOR_KEY,
+  visitorIdentity,
+} from "@/lib/visitor-identity";
 export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
   const path = usePathname();
   const previous = useRef<string | null>(null);
   const visited = useRef(false);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [preferences, setPreferences] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      try {
+        const value = localStorage.getItem(CHOICE_KEY);
+        setChoice(value === "allow" || value === "decline" ? value : null);
+      } catch {
+        setChoice("decline");
+      }
+      setReady(true);
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   useEffect(() => {
     if (
       !enabled ||
+      !ready ||
+      !choice ||
       path.startsWith("/admin") ||
       navigator.doNotTrack === "1" ||
       window.self !== window.top
     )
       return;
     const send = (event: object) => {
+      let visitorId: string | null = null;
+      try {
+        visitorId = visitorIdentity(localStorage);
+      } catch {
+        /* Storage can be disabled. */
+      }
       void fetch("/api/analytics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: crypto.randomUUID(), path, ...event }),
+        body: JSON.stringify({
+          id: crypto.randomUUID(),
+          visitorId,
+          path,
+          ...event,
+        }),
         keepalive: true,
       }).catch(() => {});
     };
@@ -50,6 +85,53 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
       document.removeEventListener("click", click);
       document.removeEventListener("auxclick", click);
     };
-  }, [enabled, path]);
-  return null;
+  }, [enabled, path, ready, choice]);
+  function choose(value: "allow" | "decline") {
+    try {
+      localStorage.setItem(CHOICE_KEY, value);
+      if (value === "decline") localStorage.removeItem(VISITOR_KEY);
+    } catch {
+      /* Continue with aggregate-only measurement. */
+    }
+    setChoice(value);
+    setPreferences(false);
+  }
+  if (
+    !enabled ||
+    !ready ||
+    path.startsWith("/admin") ||
+    navigator.doNotTrack === "1" ||
+    window.self !== window.top
+  )
+    return null;
+  return !choice || preferences ? (
+    <aside
+      className="visitor-choice"
+      aria-label="Visitor measurement preferences"
+    >
+      <p>
+        <strong>Help us understand our audience</strong>
+        <br />
+        Allow a random browser ID for up to one year so repeat visits count
+        once. No names or cross-site tracking. Without it, we count anonymous
+        page views and link clicks only. <a href="/privacy">Privacy notice</a>
+      </p>
+      <div>
+        <button type="button" onClick={() => choose("allow")}>
+          Allow visitor measurement
+        </button>
+        <button type="button" onClick={() => choose("decline")}>
+          No thanks
+        </button>
+      </div>
+    </aside>
+  ) : (
+    <button
+      className="visitor-preferences"
+      type="button"
+      onClick={() => setPreferences(true)}
+    >
+      Privacy preferences
+    </button>
+  );
 }

@@ -2006,3 +2006,49 @@ body {
   border-radius: 3px;
   margin-bottom: 6px;
 }
+
+.visitor-choice {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  max-width: 640px;
+  z-index: 100;
+  background: #17191d;
+  color: #fff;
+  border: 1px solid #666;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 50px #0008;
+  font-size: 14px;
+}
+.visitor-choice p {
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+.visitor-choice a {
+  text-decoration: underline;
+}
+.visitor-choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.visitor-choice button {
+  border: 1px solid #888;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #fff;
+  background: #252932;
+  cursor: pointer;
+}
+.visitor-preferences {
+  display: block;
+  margin: 12px auto;
+  padding: 8px 16px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #666;
+  border-radius: 8px;
+  cursor: pointer;
+}
