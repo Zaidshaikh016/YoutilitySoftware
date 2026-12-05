@@ -119,14 +119,17 @@ p {
 .icon-button {
   border-color: #ffffff25;
 }
+:root {
+  --site-header-height: 80px;
+}
 .site-header {
   position: sticky;
-  top: 18px;
-  width: min(1370px, calc(100% - 48px));
-  margin: 18px auto 0;
+  top: 0;
+  width: 100%;
+  margin: 0;
   border: 1px solid #ffffff20;
-  border-radius: 15px;
-  background: #141414b3;
+  border-radius: 0;
+  background: #141414f5;
   backdrop-filter: blur(24px);
   z-index: 50;
 }
@@ -541,7 +544,7 @@ p {
 }
 .application-section-nav {
   position: sticky;
-  top: 113px;
+  top: var(--site-header-height);
   z-index: 20;
   display: flex;
   justify-content: center;
@@ -1442,11 +1445,8 @@ p {
   }
 }
 @media (max-width: 760px) {
-  .site-header {
-    width: calc(100% - 24px);
-    top: 10px;
-    margin-top: 10px;
-    border-radius: 12px;
+  :root {
+    --site-header-height: 68px;
   }
   .header-inner {
     width: calc(100% - 28px);
@@ -1456,7 +1456,7 @@ p {
     display: none;
   }
   #mobile-menu {
-    top: 65px;
+    top: 100%;
     border: 1px solid #333;
     border-radius: 12px;
     background: #151515f5;
@@ -1563,7 +1563,7 @@ p {
     font-size: 0.56rem;
   }
   .application-section-nav {
-    top: 88px;
+    top: var(--site-header-height);
     padding-inline: 20px;
     gap: 20px;
   }
@@ -1899,7 +1899,16 @@ body {
   position: relative;
   isolation: isolate;
   margin: 28px auto;
+  width: min(
+    100%,
+    640px,
+    calc(560px * var(--video-ratio, 0.5625)),
+    calc(
+      (100svh - var(--site-header-height) - 116px) * var(--video-ratio, 0.5625)
+    )
+  );
   max-width: 100%;
+  container-type: inline-size;
   border-radius: 24px;
   overflow: hidden;
   outline: 1px solid #ffffff24;
@@ -1909,6 +1918,7 @@ body {
   box-shadow: 0 0 48px color-mix(in srgb, var(--app-accent) 22%, transparent);
 }
 .app-video video {
+  aspect-ratio: var(--video-ratio, 0.5625);
   position: relative;
   z-index: 1;
   background: #000;
@@ -2051,4 +2061,23 @@ body {
   border: 1px solid #666;
   border-radius: 8px;
   cursor: pointer;
+}
+
+@container (max-width: 260px) {
+  .app-video-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    padding: 8px;
+  }
+  .app-video-controls button {
+    min-width: 0;
+    width: 100%;
+  }
+  .app-video-controls input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+  }
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 export function AppVideo({ src, name }: { src: string; name: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -8,7 +8,7 @@ export function AppVideo({ src, name }: { src: string; name: string }) {
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
-  const [screenWidth, setScreenWidth] = useState(360);
+  const [aspectRatio, setAspectRatio] = useState(9 / 16);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const video = ref.current;
@@ -82,7 +82,7 @@ export function AppVideo({ src, name }: { src: string; name: string }) {
   return (
     <div
       className={`app-video ${!playing ? "is-paused" : ""}`}
-      style={{ width: `min(100%, ${screenWidth}px)` }}
+      style={{ "--video-ratio": aspectRatio } as CSSProperties}
       role="group"
       aria-label={`${name} video player`}
     >
@@ -99,9 +99,7 @@ export function AppVideo({ src, name }: { src: string; name: string }) {
         onLoadedMetadata={() => {
           const video = ref.current;
           if (video?.videoWidth && video.videoHeight)
-            setScreenWidth(
-              Math.min(640, (560 * video.videoWidth) / video.videoHeight),
-            );
+            setAspectRatio(video.videoWidth / video.videoHeight);
           setDuration(
             Number.isFinite(ref.current?.duration) ? ref.current!.duration : 0,
           );

@@ -218,3 +218,32 @@ test("production domain aliases preserve paths and admin responses are not index
   expect(denied.status()).toBe(403);
   expect(denied.headers()["cache-control"]).toContain("no-store");
 });
+
+test("header stays flush with the viewport and section navigation has no gap", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/products/checkmate");
+    const header = page.locator(".site-header");
+    const nav = page.locator(".application-section-nav");
+    expect((await header.boundingBox())!.y).toBe(0);
+    await nav.evaluate((e) =>
+      window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY + 100),
+    );
+    await expect
+      .poll(async () => Math.round((await header.boundingBox())!.y))
+      .toBe(0);
+    await expect
+      .poll(async () => {
+        const h = await header.boundingBox();
+        const n = await nav.boundingBox();
+        return Math.round(n!.y - h!.y - h!.height);
+      })
+      .toBe(0);
+  }
+});

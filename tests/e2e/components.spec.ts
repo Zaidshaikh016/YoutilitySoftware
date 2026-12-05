@@ -219,3 +219,49 @@ test("video uploader rejects wrong files and previews a successful upload", asyn
     page.getByLabel("Application video preview", { exact: true }),
   ).toHaveCount(0);
 });
+
+test("portrait demos fit the viewport with controls inside on phones tablets and desktops", async ({
+  page,
+}) => {
+  await page.route("https://example.com/test.webm", (r) => r.abort());
+  await page.route("**/__video-tests", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body:
+        '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>' +
+        css +
+        '</style></head><body><div id="root"></div><script>' +
+        script.replace(/<\/script/gi, "<\\/script") +
+        "</script></body></html>",
+    }),
+  );
+  await page.goto("/__video-tests");
+  const video = page.locator(".app-video video");
+  await video.evaluate((v) => {
+    Object.defineProperty(v, "videoWidth", { value: 720 });
+    Object.defineProperty(v, "videoHeight", { value: 960 });
+    v.dispatchEvent(new Event("loadedmetadata"));
+  });
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const player = page.locator(".app-video");
+    await expect(player).toBeVisible();
+    const box = await player.boundingBox();
+    const media = await video.boundingBox();
+    expect(media!.height).toBeLessThanOrEqual(
+      height - (width <= 760 ? 68 : 80) - 115,
+    );
+    expect(media!.width / media!.height).toBeCloseTo(0.75, 1);
+    for (const control of await player.locator("button,input").all()) {
+      const c = await control.boundingBox();
+      expect(c!.x).toBeGreaterThanOrEqual(box!.x - 1);
+      expect(c!.x + c!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
+    }
+  }
+});
+

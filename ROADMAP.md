@@ -68,3 +68,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Added consent-based unique browser counts for today and all time, distinct from page views and store-link clicks.
 
 - Added privacy-preserving source attribution and admin traffic-source breakdown.
+
+- Flush sticky header/navigation and viewport-fitted app demos across devices.

@@ -169,3 +169,11 @@ Live verification — 5 December 2026: Render deploy dep-dca7shavcj2c73do0140 is
 ## Traffic sources — 5 December 2026
 
 Added allowlisted referrer/UTM categories, consenting tab attribution, and today/all-time visitors, views and clicks per source. Full URLs are never submitted or stored. Migration retains existing admin-only RLS and security-invoker aggregation. Legacy events remain Not recorded.
+
+Validation: lint, typecheck, production build, 28 unit/database tests and 61 browser tests passed; 3 intentional skips. Production migration applied transactionally through Dashboard. Authenticated RPC returns source totals and anonymous RPC is denied (401). Supabase advisor connector was unavailable due to account permissions; existing RLS and security-invoker boundaries were retained and tested.
+
+Live verification: Render deploy dep-dca89fdg1s2s73asttrg is live at f1aa4f8. An actual browser tagged Instagram visit, internal product navigation and refresh produced 3 Instagram page views and 1 unique visitor in the authenticated summary. These three views are verification activity; older 28 views remain Not recorded.
+
+## Header and video sizing — 5 December 2026
+
+Removed floating header top margins, aligned sticky section navigation with header height, and sized demo players using viewport height and native video aspect ratio. Narrow player controls reflow inside the screen.
