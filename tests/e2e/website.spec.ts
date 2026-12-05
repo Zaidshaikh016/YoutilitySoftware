@@ -147,6 +147,12 @@ test("interest remains product-specific and marketing requires consent", async (
   ).toHaveCount(0);
 });
 test("hidden careers and company routes are locked", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.locator(
+      'a[href="/careers"], a[href="/about"], .career-band, .company-section',
+    ),
+  ).toHaveCount(0);
   for (const path of ["/about", "/careers", "/careers/apply"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);

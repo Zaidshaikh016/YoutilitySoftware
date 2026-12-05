@@ -48,27 +48,31 @@ export default async function Home({
           </div>
         </Reveal>
       </section>
-      <section className="company-section container section">
-        <p className="eyebrow">Youtility Software Ltd</p>
-        <Reveal>
-          <h2>{c.companyTitle}</h2>
-          <p>{c.companyDescription}</p>
-          <Link className="text-link" href="/about">
-            {c.companyButton}
-          </Link>
-        </Reveal>
-      </section>
-      <section className="career-band">
-        <div className="container">
-          <div>
-            <h2>{c.careersTitle}</h2>
-            <p>{c.careersDescription}</p>
+      {settings.visibility.about && (
+        <section className="company-section container section">
+          <p className="eyebrow">Youtility Software Ltd</p>
+          <Reveal>
+            <h2>{c.companyTitle}</h2>
+            <p>{c.companyDescription}</p>
+            <Link className="text-link" href="/about">
+              {c.companyButton}
+            </Link>
+          </Reveal>
+        </section>
+      )}
+      {settings.visibility.careers && (
+        <section className="career-band">
+          <div className="container">
+            <div>
+              <h2>{c.careersTitle}</h2>
+              <p>{c.careersDescription}</p>
+            </div>
+            <Link className="button" href="/careers">
+              {c.careersButton}
+            </Link>
           </div>
-          <Link className="button" href="/careers">
-            {c.careersButton}
-          </Link>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

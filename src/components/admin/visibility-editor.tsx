@@ -69,6 +69,18 @@ export function VisibilityEditor({
               ? "Visible after publication"
               : "Hidden / locked"}
           </p>
+          <p className="eyebrow">Homepage section</p>
+          <h2>
+            {section === "about"
+              ? settings.copy.companyTitle
+              : settings.copy.careersTitle}
+          </h2>
+          <p>
+            {section === "about"
+              ? settings.copy.companyDescription
+              : settings.copy.careersDescription}
+          </p>
+          <p className="eyebrow">Dedicated page introduction</p>
           <h2>
             {section === "about"
               ? settings.copy.aboutCopy2

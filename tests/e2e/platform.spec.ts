@@ -449,4 +449,22 @@ test("visibility settings preview hides sections without publishing", async ({
     .getByRole("checkbox", { name: "Stay in the loop", exact: true })
     .uncheck();
   await expect(page.locator(".section-preview .footer-news")).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Feedback", exact: true }).uncheck();
+  await page.getByRole("checkbox", { name: "Support", exact: true }).uncheck();
+  await page
+    .getByRole("combobox", { name: "Preview section", exact: true })
+    .selectOption({
+      label: "Checkmate — live page (including feedback/support)",
+    });
+  const preview = page.frameLocator('iframe[title="Live application preview"]');
+  await expect(
+    preview.getByRole("button", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await expect(
+    preview.getByRole("button", { name: "Feedback", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    preview.getByRole("button", { name: "Support", exact: true }),
+  ).toHaveCount(0);
+  await expect(preview.locator("#app-feedback, #app-support")).toHaveCount(0);
 });
