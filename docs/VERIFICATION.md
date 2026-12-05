@@ -163,3 +163,9 @@ Saved through authenticated admin content API with optimistic revision check, th
 Random browser identity persists across refreshes with permission, expires after one year, and is hashed before database insertion. SQL counts distinct identities per UK day and across all time; legacy anonymous events remain in view totals. Production migration 20261202040636 applied transactionally via Supabase Dashboard. Unit/database checks passed (26 tests), including repeat visitors across days. Desktop/mobile browser checks cover refresh stability and withdrawal. Lint, typecheck and production build passed.
 
 Final browser suite: 61 passed, 3 intentional skips (64 cases).
+
+Live verification — 5 December 2026: Render deploy dep-dca7shavcj2c73do0140 is live at commit e159b03. Actual browser consent produced one identified view and one unique visitor; reloading produced two identified views with the unique count still one. Aggregate page views increased from 26 to 28. Authenticated admin RPC returned today/all-time visitors and 30 daily rows; anonymous RPC rejected with 401. The two new views are verification traffic.
+
+## Traffic sources — 5 December 2026
+
+Added allowlisted referrer/UTM categories, consenting tab attribution, and today/all-time visitors, views and clicks per source. Full URLs are never submitted or stored. Migration retains existing admin-only RLS and security-invoker aggregation. Legacy events remain Not recorded.

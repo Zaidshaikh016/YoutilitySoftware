@@ -61,6 +61,17 @@ test("analytics displays real response totals and handles refresh failure", asyn
                 allTime: 18,
               },
             ],
+            sources: [
+              {
+                source: "google",
+                todayVisitors: 9,
+                allTimeVisitors: 60,
+                todayViews: 25,
+                allTimeViews: 150,
+                todayClicks: 3,
+                allTimeClicks: 18,
+              },
+            ],
             pages: [{ path: "/", today: 25, allTime: 150 }],
           },
         }),
@@ -75,6 +86,9 @@ test("analytics displays real response totals and handles refresh failure", asyn
   await expect(
     page.getByRole("row").filter({ hasText: "Checkmate" }),
   ).toContainText("Android");
+  await expect(
+    page.getByRole("row").filter({ hasText: "Google" }),
+  ).toContainText("150");
   fail = true;
   await page.getByRole("button", { name: "Refresh statistics" }).click();
   await expect(page.getByRole("alert")).toContainText("could not be loaded");

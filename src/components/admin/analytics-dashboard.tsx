@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { sourceLabels } from "@/lib/traffic-source";
 import type { AnalyticsSummary } from "@/lib/analytics";
 export function AnalyticsDashboard({
   local,
@@ -141,6 +142,51 @@ export function AnalyticsDashboard({
                     ))}
                   </tbody>
                 </table>
+              </div>
+              <h3>Traffic sources</h3>
+              <p className="muted">
+                Source is detected from the referring website or recognised UTM
+                tags. With permission it stays with the current tab across
+                refreshes and page changes. Direct / unknown includes bookmarks,
+                typed links and apps that hide the referrer. Earlier activity is
+                Not recorded. Unique visitors can appear under more than one
+                source, so source totals may exceed the overall unique count.
+              </p>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <caption className="sr-only">
+                    Traffic sources, today and all time
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Source</th>
+                      <th scope="col">Visitors today</th>
+                      <th scope="col">Visitors all time</th>
+                      <th scope="col">Views today</th>
+                      <th scope="col">Views all time</th>
+                      <th scope="col">Clicks today</th>
+                      <th scope="col">Clicks all time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(data.sources || []).map((s) => (
+                      <tr key={s.source}>
+                        <th scope="row">
+                          {sourceLabels[s.source] || "Not recorded"}
+                        </th>
+                        <td>{number(s.todayVisitors)}</td>
+                        <td>{number(s.allTimeVisitors)}</td>
+                        <td>{number(s.todayViews)}</td>
+                        <td>{number(s.allTimeViews)}</td>
+                        <td>{number(s.todayClicks)}</td>
+                        <td>{number(s.allTimeClicks)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!data.sources?.length && (
+                  <p>No traffic sources recorded yet.</p>
+                )}
               </div>
               <h3>Application links</h3>
               <div className="admin-table-wrapper">

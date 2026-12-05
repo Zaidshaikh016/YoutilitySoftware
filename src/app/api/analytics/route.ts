@@ -78,6 +78,7 @@ export async function POST(request: Request) {
               .digest("hex")
           : null,
         kind: event.kind,
+        source: event.source,
         path: event.path,
         new_visit: event.newVisit,
         application_id: event.appId,

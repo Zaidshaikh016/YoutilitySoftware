@@ -109,6 +109,44 @@ test("analytics totals, London dates, idempotency and access boundaries", async 
       unique.days.reduce((sum, d) => sum + d.visitors, 0),
       3,
     );
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261205211758_traffic_sources.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      "insert into website_analytics_events(id,kind,path,visitor_id,source) values(gen_random_uuid(),'page_view','/',repeat('c',64),'google'),(gen_random_uuid(),'page_view','/',repeat('c',64),'google'); insert into website_analytics_events(id,kind,path,source,application_id,platform) values(gen_random_uuid(),'install_click','/','google','checkmate','android'); set role authenticated; set test.admin='yes';",
+    );
+    const sources = (
+      await db.query<{
+        value: {
+          sources: {
+            source: string;
+            allTimeVisitors: number;
+            allTimeViews: number;
+            allTimeClicks: number;
+          }[];
+        };
+      }>("select website_analytics_summary() as value")
+    ).rows[0].value.sources;
+    assert.equal(
+      sources.find((s) => s.source === "google")?.allTimeVisitors,
+      1,
+    );
+    assert.equal(sources.find((s) => s.source === "google")?.allTimeViews, 2);
+    assert.equal(sources.find((s) => s.source === "google")?.allTimeClicks, 1);
+    assert.equal(sources.find((s) => s.source === "unknown")?.allTimeViews, 6);
+    await db.exec("set test.admin='no'");
+    assert.deepEqual(
+      (
+        await db.query<{ value: { sources: unknown[] } }>(
+          "select website_analytics_summary() as value",
+        )
+      ).rows[0].value.sources,
+      [],
+    );
   } finally {
     await db.close();
   }

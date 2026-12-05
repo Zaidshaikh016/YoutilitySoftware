@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { trafficSource, forgetTrafficSource } from "@/lib/traffic-source";
 import { usePathname } from "next/navigation";
 import {
   CHOICE_KEY,
@@ -10,6 +11,7 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
   const path = usePathname();
   const previous = useRef<string | null>(null);
   const visited = useRef(false);
+  const source = useRef<ReturnType<typeof trafficSource> | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [preferences, setPreferences] = useState(false);
   const [ready, setReady] = useState(false);
@@ -37,6 +39,17 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
       window.self !== window.top
     )
       return;
+    if (!source.current) {
+      let storage: Storage | undefined;
+      try {
+        if (choice === "allow") storage = sessionStorage;
+      } catch {}
+      source.current = trafficSource(
+        document.referrer,
+        window.location.href,
+        storage,
+      );
+    }
     const send = (event: object) => {
       let visitorId: string | null = null;
       try {
@@ -50,6 +63,7 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
         body: JSON.stringify({
           id: crypto.randomUUID(),
           visitorId,
+          source: source.current,
           path,
           ...event,
         }),
@@ -89,7 +103,10 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
   function choose(value: "allow" | "decline") {
     try {
       localStorage.setItem(CHOICE_KEY, value);
-      if (value === "decline") localStorage.removeItem(VISITOR_KEY);
+      if (value === "decline") {
+        localStorage.removeItem(VISITOR_KEY);
+        forgetTrafficSource(sessionStorage);
+      }
     } catch {
       /* Continue with aggregate-only measurement. */
     }

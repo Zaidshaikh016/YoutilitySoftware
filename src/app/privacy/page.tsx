@@ -12,6 +12,14 @@ export default async function Privacy() {
     <LegalPage title={settings.copy.privacyCopy1}>
       <h2>Website statistics</h2>
       <p>
+        Website analytics also record a broad traffic-source category, such as
+        Google, Instagram or direct / unknown, inferred in your browser from a
+        referrer or recognised campaign tags. Full referring URLs and campaign
+        values are not sent to our analytics service. With permission, the
+        category is remembered in session storage for the current tab;
+        withdrawing the choice clears it.
+      </p>
+      <p>
         We count page views, tab browsing visits and application download-link
         clicks to understand how this website is used. Statistics contain the
         page path, application, platform and event time, without query strings,

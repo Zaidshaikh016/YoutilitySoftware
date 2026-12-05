@@ -66,3 +66,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Added private admin traffic dashboard and first-party page-view/install-click tracking with UK daily totals, all-time totals, daily history, app/platform breakdown and public privacy disclosure.
 
 - Added consent-based unique browser counts for today and all time, distinct from page views and store-link clicks.
+
+- Added privacy-preserving source attribution and admin traffic-source breakdown.

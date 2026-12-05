@@ -13,18 +13,19 @@ const script = buildSync({
 test("refresh preserves the visitor ID and withdrawing choice stops identification", async ({
   page,
 }) => {
-  const events: { visitorId: string | null; kind: string }[] = [];
+  const events: { visitorId: string | null; kind: string; source: string }[] =
+    [];
   await page.route("**/api/analytics", async (r) => {
     events.push(r.request().postDataJSON());
     await r.fulfill({ status: 204 });
   });
-  await page.route("**/__analytics-fixture", (r) =>
+  await page.route("**/__analytics-fixture*", (r) =>
     r.fulfill({
       contentType: "text/html",
       body: `<div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script>`,
     }),
   );
-  await page.goto("/__analytics-fixture");
+  await page.goto("/__analytics-fixture?utm_source=instagram");
   await expect(
     page.getByRole("button", { name: "Allow visitor measurement" }),
   ).toBeVisible();
@@ -33,9 +34,11 @@ test("refresh preserves the visitor ID and withdrawing choice stops identificati
   await expect.poll(() => events.length).toBe(1);
   const id = events[0].visitorId;
   expect(id).toBeTruthy();
+  expect(events[0].source).toBe("instagram");
   await page.reload();
   await expect.poll(() => events.length).toBe(2);
   expect(events[1].visitorId).toBe(id);
+  expect(events[1].source).toBe("instagram");
   await page
     .getByRole("button", { name: "Privacy preferences", exact: true })
     .click();

@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { trafficSources, type TrafficSource } from "./traffic-source";
 export const analyticsEventSchema = z
   .object({
     id: z.string().uuid(),
+    source: z.enum(trafficSources).default("unknown"),
     visitorId: z.string().uuid().nullable().default(null),
     kind: z.enum(["page_view", "install_click"]),
     path: z
@@ -33,5 +35,14 @@ export type AnalyticsSummary = {
     clicks: number;
   }[];
   apps: { appId: string; platform: string; today: number; allTime: number }[];
+  sources?: {
+    source: TrafficSource;
+    todayVisitors: number;
+    allTimeVisitors: number;
+    todayViews: number;
+    allTimeViews: number;
+    todayClicks: number;
+    allTimeClicks: number;
+  }[];
   pages: { path: string; today: number; allTime: number }[];
 };
