@@ -70,3 +70,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Added privacy-preserving source attribution and admin traffic-source breakdown.
 
 - Flush sticky header/navigation and viewport-fitted app demos across devices.
+
+- Compact mobile chrome and remove duplicate install/download and demo artwork blocks.

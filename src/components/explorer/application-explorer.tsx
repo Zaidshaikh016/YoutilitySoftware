@@ -397,7 +397,7 @@ export function ApplicationHero({ product }: { product: Product }) {
   const copy = useWebsiteCopy();
   return (
     <div
-      className={`application-hero layout-${product.heroLayout}`}
+      className={`application-hero layout-${product.heroLayout}${product.videoUrl ? " has-video" : ""}`}
       style={{ textAlign: product.textAlign }}
     >
       <div className="application-hero-copy">
@@ -439,7 +439,9 @@ export function ApplicationHero({ product }: { product: Product }) {
           />
         )}
       </div>
-      {product.heroLayout !== "compact" && <DevicePreview product={product} />}
+      {!product.videoUrl && product.heroLayout !== "compact" && (
+        <DevicePreview product={product} />
+      )}
     </div>
   );
 }

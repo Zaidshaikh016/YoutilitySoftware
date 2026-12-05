@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { DevicePreview } from "./explorer/application-explorer";
-import { InstallBadge, StoreButtons } from "./products";
 import type { Product } from "@/lib/schemas";
 import type { SiteSettings } from "@/lib/content-model";
 export function HomeHero({
@@ -28,12 +27,6 @@ export function HomeHero({
           ))}
         </h1>
         <p>{c.heroDescription}</p>
-        {product && (
-          <>
-            <InstallBadge product={product} />
-            <StoreButtons product={product} />
-          </>
-        )}
         <div className="button-row">
           <a href="#applications" className="button">
             {c.heroPrimary}

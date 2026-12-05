@@ -177,3 +177,11 @@ Live verification: Render deploy dep-dca89fdg1s2s73asttrg is live at f1aa4f8. An
 ## Header and video sizing — 5 December 2026
 
 Removed floating header top margins, aligned sticky section navigation with header height, and sized demo players using viewport height and native video aspect ratio. Narrow player controls reflow inside the screen.
+
+Validation passed: lint, typecheck, production build and 28 unit/database tests. Browser suite: 64 passed and 3 intentional skips; the new mobile size fixture initially lacked a viewport meta tag. After correcting that fixture, both desktop/mobile size checks passed on rerun (all 65 distinct applicable checks passed). Header alignment was checked at 390, 768 and 1440px widths; video bounds and controls at 390x844, 844x390, 768x1024 and 1440x900.
+
+Live deployment dep-dca8qod9el5s738j085g / 0abe845 verified on Checkmate: header top 0px, navigation gap 0.15px (fractional rendering), and entire video visible below navigation in a 650px-high viewport (video top 151.6px, bottom 617.6px).
+
+## Compact mobile chrome and duplicate content — 5 December 2026
+
+Mobile header reduced to 56px, section navigation to 45px including border, with 44px touch targets. Removed homepage hero install badge/download buttons so the app carousel precedes the remaining app-specific information. Removed automatic device artwork from video-enabled app heroes; screenshots gallery remains available.

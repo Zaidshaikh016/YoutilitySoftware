@@ -130,3 +130,5 @@ Admin Dashboard shows today/all-time unique consenting browsers, page views, ins
 Traffic sources: admin Dashboard breaks down visitors, views and install/open clicks for today/all time. Only fixed source categories leave the browser; recognised utm_source/utm_medium override referrer classification. Consenting tabs retain attribution in session storage across navigation/refresh; direct/unknown covers unavailable referrers and legacy activity is Not recorded. Source visitor counts are not additive across sources.
 
 Header and section navigation share responsive sticky offsets without gaps. Demo players preserve native aspect ratio and fit within the small viewport height after reserving space for navigation and margins; narrow players reflow controls.
+
+Mobile header is 56px with 44px section-tab touch targets. Homepage app download/install information appears only after selection; video heroes omit the duplicate device screenshot, retaining the dedicated screenshots gallery.

@@ -121,6 +121,7 @@ p {
 }
 :root {
   --site-header-height: 80px;
+  --section-nav-height: 58px;
 }
 .site-header {
   position: sticky;
@@ -1446,11 +1447,12 @@ p {
 }
 @media (max-width: 760px) {
   :root {
-    --site-header-height: 68px;
+    --site-header-height: 56px;
+    --section-nav-height: 45px;
   }
   .header-inner {
     width: calc(100% - 28px);
-    height: 66px;
+    height: 54px;
   }
   .header-contact {
     display: none;
@@ -1904,7 +1906,8 @@ body {
     640px,
     calc(560px * var(--video-ratio, 0.5625)),
     calc(
-      (100svh - var(--site-header-height) - 116px) * var(--video-ratio, 0.5625)
+      (100svh - var(--site-header-height) - var(--section-nav-height) - 56px) *
+        var(--video-ratio, 0.5625)
     )
   );
   max-width: 100%;
@@ -2079,5 +2082,40 @@ body {
     grid-row: 2;
     width: 100%;
     margin: 0;
+  }
+}
+
+.application-hero.has-video {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.application-hero.has-video .application-hero-copy {
+  width: 100%;
+  margin-inline: auto;
+}
+@media (max-width: 760px) {
+  .site-header .wordmark {
+    width: 54px;
+    font-size: 0.36rem;
+  }
+  .site-header .wordmark strong {
+    font-size: 1.3rem;
+  }
+  .site-header .corporate-image {
+    max-width: 54px;
+  }
+  .site-header .corporate-image img {
+    max-height: 44px;
+    width: 100%;
+    object-fit: contain;
+  }
+  .application-section-nav {
+    padding-block: 0;
+    padding-inline: 14px;
+    gap: 18px;
+  }
+  .application-section-nav button {
+    min-height: 44px;
+    padding-block: 4px;
   }
 }

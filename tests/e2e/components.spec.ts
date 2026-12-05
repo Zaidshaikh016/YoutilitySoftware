@@ -254,7 +254,7 @@ test("portrait demos fit the viewport with controls inside on phones tablets and
     const box = await player.boundingBox();
     const media = await video.boundingBox();
     expect(media!.height).toBeLessThanOrEqual(
-      height - (width <= 760 ? 68 : 80) - 115,
+      height - (width <= 760 ? 56 + 45 : 80 + 58) - 55,
     );
     expect(media!.width / media!.height).toBeCloseTo(0.75, 1);
     for (const control of await player.locator("button,input").all()) {
@@ -264,4 +264,3 @@ test("portrait demos fit the viewport with controls inside on phones tablets and
     }
   }
 });
-

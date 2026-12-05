@@ -3,6 +3,9 @@ test("selection updates the environment, URL and application feedback together",
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page.locator(".premium-hero .install-badge, .premium-hero .store-links"),
+  ).toHaveCount(0);
   const explorer = page.locator("#applications");
   const picker = explorer
     .getByRole("region", { name: "Application selection", exact: true })
