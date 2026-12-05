@@ -185,3 +185,12 @@ Live deployment dep-dca8qod9el5s738j085g / 0abe845 verified on Checkmate: header
 ## Compact mobile chrome and duplicate content — 5 December 2026
 
 Mobile header reduced to 56px, section navigation to 45px including border, with 44px touch targets. Removed homepage hero install badge/download buttons so the app carousel precedes the remaining app-specific information. Removed automatic device artwork from video-enabled app heroes; screenshots gallery remains available.
+
+Validation: production build, lint, typecheck, 28 unit/database tests and 65 browser tests passed; 3 intentional skips. Typecheck was rerun after the build to avoid a generated-types file race during concurrent commands.
+
+Live verification (2026-12-05): Render deployment dep-dca90o8u01pc73cavmig is live at commit 2e0556064a140771608c971fdf3754e93d02acd4. At a 672 x 650 browser viewport, the header measures 55.84px and section navigation 44.92px. The homepage has exactly one install badge, below the application picker; the introductory hero has no install badge or store links. The Checkmate video hero has no extra device/store screenshot, while the Screenshots gallery remains present.
+
+## Device preview and homepage artwork (2026-12-05)
+Added actual width/height device presets with automatic fit scaling and active state. Removed introductory homepage screenshot. Verification pending below.
+
+Validation: lint, typecheck, production build, 28 unit/database tests and 65 browser tests passed (3 intentional skips). Device viewport dimensions, selected buttons and scaled fit were verified on desktop/mobile admin hosts.

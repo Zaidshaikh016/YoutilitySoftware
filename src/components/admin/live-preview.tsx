@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { SiteHeader, SiteFooter } from "../site-chrome";
 import { themeVariables, backgroundStyle } from "@/lib/theme";
 import { createPortal } from "react-dom";
@@ -21,20 +21,38 @@ export function LiveApplicationPreview({
     ...applications.filter((a) => a.id !== product.id),
     product,
   ];
-  const [width, setWidth] = useState(390);
+  const devices = [
+    { label: "Mobile", width: 390, height: 844 },
+    { label: "Tablet", width: 768, height: 1024 },
+    { label: "Desktop", width: 1200, height: 800 },
+  ];
+  const [deviceIndex, setDeviceIndex] = useState(0);
+  const { width, height } = devices[deviceIndex];
+  const viewport = useRef<HTMLDivElement>(null);
+  const [availableWidth, setAvailableWidth] = useState(390);
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailableWidth(entry.contentRect.width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const scale = Math.min(1, availableWidth / width);
   const [body, setBody] = useState<HTMLElement | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
     <div className="editor-preview">
       <div className="editor-preview-controls">
         <span className="category">Live website preview</span>
-        {[390, 768, 1200].map((w) => (
+        {devices.map((device, index) => (
           <button
-            key={w}
-            onClick={() => setWidth(w)}
-            aria-pressed={width === w}
+            key={device.label}
+            onClick={() => setDeviceIndex(index)}
+            aria-pressed={deviceIndex === index}
           >
-            {w === 390 ? "Mobile" : w === 768 ? "Tablet" : "Desktop"}
+            {device.label}
           </button>
         ))}
       </div>
@@ -42,37 +60,50 @@ export function LiveApplicationPreview({
         Unsaved edits update here immediately. Navigation stays in this preview;
         form submissions are disabled.
       </p>
-      <div style={{ overflow: "auto" }}>
-        <iframe
-          ref={frame}
-          title="Live application preview"
-          style={{
-            width,
-            height: 650,
-            border: 0,
-            display: "block",
-            maxWidth: "none",
-          }}
-          srcDoc="<!doctype html><html lang='en'><head><meta name='viewport' content='width=device-width, initial-scale=1'></head><body><div id='preview-root'></div></body></html>"
-          onLoad={() => {
-            const doc = frame.current?.contentDocument;
-            if (!doc) return;
-            doc.addEventListener(
-              "click",
-              (event) => {
-                if ((event.target as Element).closest?.("a")) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                }
-              },
-              true,
-            );
-            document
-              .querySelectorAll('link[rel="stylesheet"],style')
-              .forEach((style) => doc.head.appendChild(style.cloneNode(true)));
-            setBody(doc.getElementById("preview-root"));
-          }}
-        />
+      <p className="preview-size" aria-live="polite">
+        {devices[deviceIndex].label} · {width} × {height} ·{" "}
+        {Math.round(scale * 100)}% scale
+      </p>
+      <div className="preview-viewport" ref={viewport}>
+        <div
+          className="preview-device"
+          style={{ width: width * scale, height: height * scale }}
+        >
+          <iframe
+            ref={frame}
+            title="Live application preview"
+            style={{
+              width,
+              height,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+              border: 0,
+              display: "block",
+              maxWidth: "none",
+            }}
+            srcDoc="<!doctype html><html lang='en'><head><meta name='viewport' content='width=device-width, initial-scale=1'></head><body><div id='preview-root'></div></body></html>"
+            onLoad={() => {
+              const doc = frame.current?.contentDocument;
+              if (!doc) return;
+              doc.addEventListener(
+                "click",
+                (event) => {
+                  if ((event.target as Element).closest?.("a")) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                  }
+                },
+                true,
+              );
+              document
+                .querySelectorAll('link[rel="stylesheet"],style')
+                .forEach((style) =>
+                  doc.head.appendChild(style.cloneNode(true)),
+                );
+              setBody(doc.getElementById("preview-root"));
+            }}
+          />
+        </div>
         {body &&
           createPortal(
             <WebsiteCopyProvider copy={settings.copy}>

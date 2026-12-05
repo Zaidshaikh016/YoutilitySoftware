@@ -72,3 +72,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Flush sticky header/navigation and viewport-fitted app demos across devices.
 
 - Compact mobile chrome and remove duplicate install/download and demo artwork blocks.
+
+- [x] Fit-to-panel mobile, tablet and desktop admin preview sizes; remove introductory homepage artwork.

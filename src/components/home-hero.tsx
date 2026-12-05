@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { DevicePreview } from "./explorer/application-explorer";
 import type { Product } from "@/lib/schemas";
 import type { SiteSettings } from "@/lib/content-model";
 export function HomeHero({
@@ -40,12 +39,6 @@ export function HomeHero({
           <span>AI platforms</span>
           <span>Digital utilities</span>
         </div>
-      </div>
-      <div className="hero-art">
-        <DevicePreview product={product} decorative />
-        <span className="hero-art-label">
-          YOUTILITY / SOFTWARE WITH PURPOSE
-        </span>
       </div>
     </section>
   );

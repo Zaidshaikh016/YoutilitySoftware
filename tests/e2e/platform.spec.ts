@@ -224,15 +224,32 @@ test("website preview includes public chrome and responsive viewport controls", 
   await expect(
     frame.getByRole("navigation", { name: "Breadcrumb" }),
   ).toBeVisible();
-  for (const [label, width] of [
-    ["Mobile", "390px"],
-    ["Tablet", "768px"],
-    ["Desktop", "1200px"],
+  for (const [label, width, height] of [
+    ["Mobile", "390px", "844px"],
+    ["Tablet", "768px", "1024px"],
+    ["Desktop", "1200px", "800px"],
   ]) {
     await page.getByRole("button", { name: label, exact: true }).click();
     await expect(
       page.locator('iframe[title="Live application preview"]'),
     ).toHaveCSS("width", width);
+    await expect(
+      page.locator('iframe[title="Live application preview"]'),
+    ).toHaveCSS("height", height);
+    await expect(
+      page.getByRole("button", { name: label, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(async () =>
+        page.locator(".preview-viewport").evaluate((element) => {
+          const outer = element.getBoundingClientRect();
+          const inner = element
+            .querySelector("iframe")!
+            .getBoundingClientRect();
+          return inner.left >= outer.left - 1 && inner.right <= outer.right + 1;
+        }),
+      )
+      .toBe(true);
   }
   await frame
     .getByRole("link", { name: "Youtility Software home" })

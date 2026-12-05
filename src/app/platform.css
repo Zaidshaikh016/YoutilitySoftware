@@ -2119,3 +2119,38 @@ body {
     padding-block: 4px;
   }
 }
+/* Device previews retain real CSS viewport sizes while fitting the editor. */
+.editor-preview {
+  min-width: 0;
+}
+.editor-preview-controls {
+  flex-wrap: wrap;
+}
+.editor-preview-controls .category {
+  flex-basis: 100%;
+}
+.editor-preview-controls button {
+  min-height: 44px;
+}
+.editor-preview-controls button[aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+.preview-size {
+  padding-inline: 12px;
+  font-size: 0.75rem;
+  color: #bbb;
+}
+.preview-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+.preview-device {
+  position: relative;
+  margin-inline: auto;
+}
+.premium-hero {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
