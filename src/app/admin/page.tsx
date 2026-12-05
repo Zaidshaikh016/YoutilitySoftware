@@ -72,6 +72,10 @@ export default async function Admin() {
         .array(jobSchema)
         .parse((jobs.data ?? []).map((j) => j.document))}
       local={false}
+      publishedContent={{
+        applications: fallback.applications,
+        settings: fallback.settings,
+      }}
     />
   );
 }

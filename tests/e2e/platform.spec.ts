@@ -371,6 +371,7 @@ test("message templates support targeting previews, drafts, publication and reca
     r.fulfill({ json: { messages: [] } }),
   );
   await page.goto("/__platform-campaigns");
+  const frame = page.frameLocator('iframe[title="Live application preview"]');
   await page.getByRole("button", { name: "Welcome", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Test announcement");
   await page
@@ -386,17 +387,20 @@ test("message templates support targeting previews, drafts, publication and reca
   ).toBeVisible();
   await page.getByLabel("Preview country", { exact: true }).fill("GB");
   await expect(
-    page.getByRole("region", { name: "Website message" }),
+    frame.getByRole("region", { name: "Website message" }),
   ).toBeVisible();
   await page
+    .locator('iframe[title="Live application preview"]')
+    .scrollIntoViewIfNeeded();
+  await frame
     .getByRole("button", { name: "Dismiss message", exact: true })
     .click();
   await expect(
-    page.getByRole("region", { name: "Website message" }),
+    frame.getByRole("region", { name: "Website message" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Show preview message" }).click();
   await expect(
-    page.getByRole("region", { name: "Website message" }),
+    frame.getByRole("region", { name: "Website message" }),
   ).toBeVisible();
   const targets = page.getByLabel(
     "Countries (two-letter codes, comma separated; empty = everyone)",
@@ -406,7 +410,7 @@ test("message templates support targeting previews, drafts, publication and reca
   await expect(targets).toHaveValue("GB, US");
   await page.getByLabel("Preview country", { exact: true }).fill("US");
   await expect(
-    page.getByRole("region", { name: "Website message" }),
+    frame.getByRole("region", { name: "Website message" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Save message draft", exact: true })
@@ -467,4 +471,106 @@ test("visibility settings preview hides sections without publishing", async ({
     preview.getByRole("button", { name: "Support", exact: true }),
   ).toHaveCount(0);
   await expect(preview.locator("#app-feedback, #app-support")).toHaveCount(0);
+});
+
+test("popup preview uses real app pages at all device sizes and keeps placement inside the page", async ({
+  page,
+}) => {
+  await page.route("**/api/admin/campaigns", (r) =>
+    r.fulfill({ json: { items: [] } }),
+  );
+  await page.route("**/api/admin/analytics", (r) =>
+    r.fulfill({ json: { messages: [] } }),
+  );
+  const measurements: string[] = [];
+  page.on("request", (r) => {
+    if (/\/api\/(audience|analytics)(?:\?|$)/.test(r.url()))
+      measurements.push(r.url());
+  });
+  await page.goto("/__platform-campaigns");
+  await page.getByRole("button", { name: "Welcome", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Preview page", exact: true })
+    .selectOption("/products/checkmate");
+  const iframe = page.locator('iframe[title="Live application preview"]');
+  const frame = page.frameLocator('iframe[title="Live application preview"]');
+  const popup = frame.getByRole("region", { name: "Website message" });
+  await expect(
+    frame.getByRole("heading", { name: "Checkmate", exact: true, level: 1 }),
+  ).toHaveCount(1);
+  await expect(frame.locator(".site-header")).toBeVisible();
+  await expect(frame.locator(".site-footer")).toHaveCount(1);
+  await expect(page.locator(".mock-phone,.message-preview")).toHaveCount(0);
+  await page.getByLabel("Title", { exact: true }).fill("Updated popup preview");
+  await expect(popup.getByRole("heading")).toHaveText("Updated popup preview");
+  for (const [device, width, height] of [
+    ["Mobile", 390, 844],
+    ["Tablet", 768, 1024],
+    ["Desktop", 1200, 800],
+  ] as const) {
+    await page.getByRole("button", { name: device, exact: true }).click();
+    await expect
+      .poll(() =>
+        iframe.evaluate(
+          (el: HTMLIFrameElement) => el.contentWindow!.innerWidth,
+        ),
+      )
+      .toBe(width);
+    for (const placement of ["center", "top", "bottom-right"]) {
+      await page
+        .getByRole("combobox", { name: "Placement", exact: true })
+        .selectOption(placement);
+      const box = await popup.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+      });
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+      expect(box.bottom).toBeLessThanOrEqual(height);
+      if (placement === "center") {
+        await iframe.evaluate((el: HTMLIFrameElement) =>
+          el.contentWindow!.scrollTo(0, 500),
+        );
+        expect(
+          Math.abs(
+            (await popup.evaluate((el) => el.getBoundingClientRect().y)) -
+              box.y,
+          ),
+        ).toBeLessThan(2);
+      }
+    }
+  }
+  await page
+    .getByRole("combobox", { name: "Preview page", exact: true })
+    .selectOption("/products/historai");
+  await expect(
+    frame.getByRole("heading", { name: "HistorAI", exact: true, level: 1 }),
+  ).toHaveCount(1);
+  await expect(
+    frame.getByRole("heading", { name: "Checkmate", exact: true, level: 1 }),
+  ).toHaveCount(0);
+  await page
+    .getByLabel("Page paths (comma separated; empty = all public pages)", {
+      exact: true,
+    })
+    .fill("/products/checkmate");
+  await expect(popup).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: "Preview page", exact: true })
+    .selectOption("/products/checkmate");
+  await expect(popup).toBeVisible();
+  await page
+    .getByLabel("Page paths (comma separated; empty = all public pages)", {
+      exact: true,
+    })
+    .fill("");
+  await page
+    .getByRole("combobox", { name: "Preview page", exact: true })
+    .selectOption("/");
+  await expect(frame.locator(".premium-hero")).toBeVisible();
+  await expect(
+    frame.getByRole("region", { name: "Website message" }),
+  ).toBeVisible();
+  expect(measurements).toEqual([]);
 });

@@ -6,7 +6,9 @@ import {
   type Campaign,
   matchesCampaign,
 } from "@/lib/campaigns";
-import { MessageCard } from "../message-card";
+import { LiveApplicationPreview } from "./live-preview";
+import type { Product } from "@/lib/schemas";
+import type { SiteSettings } from "@/lib/content-model";
 type Row = {
   id: string;
   draft: Campaign;
@@ -14,15 +16,24 @@ type Row = {
   revision: number;
   updated_at: string;
 };
-export function CampaignManager({ local }: { local: boolean }) {
+export function CampaignManager({
+  local,
+  applications,
+  settings,
+}: {
+  local: boolean;
+  applications: Product[];
+  settings: SiteSettings;
+}) {
   const [previewOpen, setPreviewOpen] = useState(true);
   const [rows, setRows] = useState<Row[]>([]),
     [editing, setEditing] = useState<Campaign | null>(null),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
-    [path, setPath] = useState("/"),
+    [path, setPath] = useState(
+      applications[0] ? `/products/${applications[0].slug}` : "/",
+    ),
     [country, setCountry] = useState("GB"),
-    [width, setWidth] = useState(390),
     [metrics, setMetrics] = useState<
       { id: string; views: number; visitors: number }[]
     >([]);
@@ -85,6 +96,16 @@ export function CampaignManager({ local }: { local: boolean }) {
       setBusy(false);
     }
   }
+  const previewProduct =
+    applications.find((a) => path === `/products/${a.slug}`) ?? applications[0];
+  const previewCampaign = editing
+    ? {
+        ...editing,
+        countries: editing.countries.map((c) => c.trim()).filter(Boolean),
+        paths: editing.paths.map((p) => p.trim()).filter(Boolean),
+        status: "active" as const,
+      }
+    : null;
   return (
     <section>
       <h2>Visitor messages</h2>
@@ -194,9 +215,26 @@ export function CampaignManager({ local }: { local: boolean }) {
           <button onClick={() => setPreviewOpen(true)}>
             Show preview message
           </button>
+          <p>
+            Preview your message on the published website. Choose a page and
+            device size, then scroll inside the page to check its placement.
+          </p>
           <label className="field">
-            Preview path
-            <input value={path} onChange={(e) => setPath(e.target.value)} />
+            Preview page
+            <select
+              value={path}
+              onChange={(e) => {
+                setPath(e.target.value);
+                setPreviewOpen(true);
+              }}
+            >
+              <option value="/">Homepage</option>
+              {applications.map((a) => (
+                <option key={a.id} value={`/products/${a.slug}`}>
+                  {a.name} — application page
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             Preview country
@@ -206,59 +244,31 @@ export function CampaignManager({ local }: { local: boolean }) {
               maxLength={2}
             />
           </label>
-          <div className="button-row">
-            {[390, 768, 1200].map((w) => (
-              <button
-                key={w}
-                aria-pressed={width === w}
-                onClick={() => setWidth(w)}
-              >
-                {w === 390 ? "Mobile" : w === 768 ? "Tablet" : "Desktop"}
-              </button>
-            ))}
-          </div>
           <p>
-            {matchesCampaign(
-              {
-                ...editing,
-                countries: editing.countries
-                  .map((c) => c.trim())
-                  .filter(Boolean),
-                paths: editing.paths.map((p) => p.trim()).filter(Boolean),
-                status: "active",
-              },
-              path,
-              country,
-            )
+            {matchesCampaign(previewCampaign!, path, country)
               ? "This visitor would see the message."
               : "This visitor does not match the targeting."}
           </p>
-          <div className="message-preview-scroll">
-            <div className="message-preview" style={{ width, height: 550 }}>
-              <div className="mock-header">YOUTILITY SOFTWARE</div>
-              <h2>App content</h2>
-              <p>Placement mock for {path}</p>
-              <div className="mock-phone" />
-              {previewOpen &&
-                matchesCampaign(
-                  {
-                    ...editing,
-                    countries: editing.countries
-                      .map((c) => c.trim())
-                      .filter(Boolean),
-                    paths: editing.paths.map((p) => p.trim()).filter(Boolean),
-                    status: "active",
-                  },
-                  path,
-                  country,
-                ) && (
-                  <MessageCard
-                    message={editing}
-                    onClose={() => setPreviewOpen(false)}
-                  />
-                )}
+          {previewProduct ? (
+            <div className="campaign-page-preview">
+              <LiveApplicationPreview
+                fitViewport
+                product={previewProduct}
+                applications={applications}
+                settings={settings}
+                home={path === "/"}
+                message={
+                  previewOpen &&
+                  matchesCampaign(previewCampaign!, path, country)
+                    ? editing
+                    : null
+                }
+                onDismissMessage={() => setPreviewOpen(false)}
+              />
             </div>
-          </div>
+          ) : (
+            <p>No published app pages are available to preview yet.</p>
+          )}
         </div>
       )}
       <h3>Recent messages</h3>

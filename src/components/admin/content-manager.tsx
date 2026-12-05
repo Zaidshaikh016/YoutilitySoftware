@@ -64,11 +64,13 @@ export function ContentManager({
   initialSettings,
   initialJobs,
   local,
+  publishedContent,
 }: {
   initialApps: RecordRow[];
   initialSettings: SiteSettings;
   initialJobs: Job[];
   local: boolean;
+  publishedContent?: { applications: Product[]; settings: SiteSettings };
 }) {
   const [rows, setRows] = useState(initialApps);
   const [settings, setSettings] = useState(initialSettings);
@@ -1745,7 +1747,13 @@ export function ContentManager({
             </div>
           </>
         ) : menu === "Messages" ? (
-          <CampaignManager local={local} />
+          <CampaignManager
+            local={local}
+            applications={
+              publishedContent?.applications ?? rows.map((r) => r.document)
+            }
+            settings={publishedContent?.settings ?? settings}
+          />
         ) : menu === "Website settings" ? (
           <div className="editor-fields settings-grid">
             <VisibilityEditor

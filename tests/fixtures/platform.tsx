@@ -31,7 +31,7 @@ const fixture = {
 };
 createRoot(document.getElementById("root")!).render(
   location.pathname.endsWith("campaigns") ? (
-    <CampaignManager local={false} />
+    <CampaignManager local={false} applications={apps} settings={settings} />
   ) : location.pathname.endsWith("login") ? (
     <AdminLogin />
   ) : location.pathname.endsWith("analytics") ? (
