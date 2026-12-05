@@ -30,9 +30,11 @@ export function HomeHero({
           <a href="#applications" className="button">
             {c.heroPrimary}
           </a>
-          <Link href="/about" className="button secondary">
-            {c.heroSecondary}
-          </Link>
+          {settings.visibility.about && (
+            <Link href="/about" className="button secondary">
+              {c.heroSecondary}
+            </Link>
+          )}
         </div>
         <div className="hero-footnote">
           <span>Consumer applications</span>

@@ -27,6 +27,8 @@ import { LiveApplicationPreview } from "./live-preview";
 import { ReviewBubble } from "../explorer/application-explorer";
 import { AppIcon } from "../products";
 import { SafeImage } from "../safe-image";
+import { VisibilityEditor } from "./visibility-editor";
+import { CampaignManager } from "./campaign-manager";
 import { AnalyticsDashboard } from "./analytics-dashboard";
 type RecordRow = { document: Product; revision: number; state: string };
 type Job = ReturnType<typeof jobSchema.parse>;
@@ -43,6 +45,7 @@ const menus = [
   "Mailing list",
   "Registrations of interest",
   "Website settings",
+  "Messages",
 ];
 const tabs = [
   "General",
@@ -1741,8 +1744,15 @@ export function ContentManager({
               </table>
             </div>
           </>
+        ) : menu === "Messages" ? (
+          <CampaignManager local={local} />
         ) : menu === "Website settings" ? (
           <div className="editor-fields settings-grid">
+            <VisibilityEditor
+              settings={settings}
+              onChange={updateSettings}
+              applications={rows.map((r) => r.document)}
+            />
             <h3>Corporate identity</h3>
             <Field
               label="Company name"

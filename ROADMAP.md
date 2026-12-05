@@ -76,3 +76,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - [x] Fit-to-panel mobile, tablet and desktop admin preview sizes; remove introductory homepage artwork.
 
 - [x] Passwordless admin email code flow with Resend delivery, expiring challenges and database rate limits.
+
+- [x] Audience analytics, visitor messages and website section visibility controls implemented; see verification notes for rollout checks.

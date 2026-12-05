@@ -24,6 +24,15 @@ export const analyticsEventSchema = z
       ctx.addIssue({ code: "custom", message: "Invalid event dimensions" });
   });
 export type AnalyticsSummary = {
+  hours?: { hour: string; views: number; interactions: number }[];
+  appViews?: {
+    appId: string;
+    today: number;
+    allTime: number;
+    visitors: number;
+  }[];
+  countries?: { country: string; views: number; visitors: number }[];
+  messages?: { id: string; views: number; visitors: number }[];
   startedAt: string | null;
   today: { visitors: number; visits: number; views: number; clicks: number };
   allTime: { visitors: number; visits: number; views: number; clicks: number };

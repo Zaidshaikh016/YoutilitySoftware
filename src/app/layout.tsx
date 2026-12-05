@@ -1,3 +1,4 @@
+import { AudienceMessages } from "@/components/audience-messages";
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/layout";
 import { siteUrl } from "@/lib/seo";
@@ -50,6 +51,7 @@ export default async function RootLayout({
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <AudienceMessages />
           <AnalyticsTracker
             enabled={
               !!process.env.SUPABASE_URL &&

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { getContent } from "@/lib/server/content-repository";
 import Link from "next/link";
 import { PageIntro } from "@/components/layout";
@@ -9,6 +10,7 @@ export const metadata = pageMetadata(
 );
 export default async function About() {
   const { settings } = await getContent();
+  if (!settings.visibility.about) notFound();
   return (
     <>
       <PageIntro

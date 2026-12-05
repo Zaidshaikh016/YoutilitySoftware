@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AudienceCharts } from "./audience-charts";
 import { sourceLabels } from "@/lib/traffic-source";
 import type { AnalyticsSummary } from "@/lib/analytics";
 export function AnalyticsDashboard({
@@ -76,6 +77,7 @@ export function AnalyticsDashboard({
           {!data && busy && <p role="status">Loading website statistics…</p>}
           {data && (
             <>
+              <AudienceCharts data={data} names={names} />
               <div className="analytics-metrics">
                 {(
                   [

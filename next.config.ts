@@ -10,6 +10,10 @@ const csp =
   ` https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${serviceOrigin}; media-src 'self' blob: https:; font-src 'self'; connect-src 'self' ${serviceOrigin} https://challenges.cloudflare.com; frame-src 'self' about: https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
 const config: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["geoip-country"],
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/geoip-country/data/**/*"],
+  },
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   async redirects() {
     return [

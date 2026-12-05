@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { getContent } from "@/lib/server/content-repository";
 import { PageIntro } from "@/components/layout";
 import { FormPreview } from "@/components/forms";
@@ -12,6 +13,7 @@ export const metadata = {
 };
 export default async function Apply() {
   const { settings } = await getContent();
+  if (!settings.visibility.careers) notFound();
   return (
     <>
       <PageIntro

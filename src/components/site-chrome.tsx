@@ -4,6 +4,12 @@ import { FormPreview } from "./forms";
 import { CorporateLogo } from "./corporate-logo";
 import type { SiteSettings } from "@/lib/content-model";
 import type { Product } from "@/lib/schemas";
+export const visibleNavigation = (settings: SiteSettings) =>
+  settings.navigation.filter(
+    (n) =>
+      (n.href !== "/about" || settings.visibility.about) &&
+      (n.href !== "/careers" || settings.visibility.careers),
+  );
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   return (
     <header className="site-header">
@@ -12,7 +18,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <CorporateLogo settings={settings} />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {settings.navigation.map((n) => (
+          {visibleNavigation(settings).map((n) => (
             <Link key={n.href} href={n.href}>
               {n.label}
             </Link>
@@ -21,7 +27,9 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         <Link className="header-contact" href="/contact">
           Let’s talk
         </Link>
-        <MobileMenu links={settings.navigation.map((n) => [n.label, n.href])} />
+        <MobileMenu
+          links={visibleNavigation(settings).map((n) => [n.label, n.href])}
+        />
       </div>
     </header>
   );
@@ -45,39 +53,45 @@ export function SiteFooter({
             </Link>
             <p>{settings.copy.footerTitle}</p>
           </div>
-          <div>
-            <h2>Applications</h2>
-            {applications.map((a) => (
-              <Link key={a.id} href={`/products/${a.slug}`}>
-                {a.name}
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h2>Company</h2>
-            {settings.navigation
-              .filter((n) => !["/", "/products"].includes(n.href))
-              .map((n) => (
-                <Link key={n.href} href={n.href}>
-                  {n.label}
+          {settings.visibility.footerApps && (
+            <div>
+              <h2>Applications</h2>
+              {applications.map((a) => (
+                <Link key={a.id} href={`/products/${a.slug}`}>
+                  {a.name}
                 </Link>
               ))}
-            {settings.socialLinks.map((l) => (
-              <a
-                key={l.url}
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {l.label}
-              </a>
-            ))}
-          </div>
-          <div className="footer-news">
-            <h2>{settings.copy.mailingTitle}</h2>
-            <p>{settings.copy.mailingDescription}</p>
-            <FormPreview kind="subscribe" compact forcePreview={preview} />
-          </div>
+            </div>
+          )}
+          {settings.visibility.footerCompany && (
+            <div>
+              <h2>Company</h2>
+              {visibleNavigation(settings)
+                .filter((n) => !["/", "/products"].includes(n.href))
+                .map((n) => (
+                  <Link key={n.href} href={n.href}>
+                    {n.label}
+                  </Link>
+                ))}
+              {settings.socialLinks.map((l) => (
+                <a
+                  key={l.url}
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
+          {settings.visibility.newsletter && (
+            <div className="footer-news">
+              <h2>{settings.copy.mailingTitle}</h2>
+              <p>{settings.copy.mailingDescription}</p>
+              <FormPreview kind="subscribe" compact forcePreview={preview} />
+            </div>
+          )}
         </div>
         <div className="footer-bottom">
           <span>

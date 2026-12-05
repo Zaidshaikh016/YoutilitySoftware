@@ -1,3 +1,4 @@
+import { getContent } from "@/lib/server/content-repository";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { careerSchema } from "@/lib/schemas";
@@ -5,7 +6,10 @@ import { formsEnabled, checkAbuse } from "@/lib/server/submissions";
 import { sameOrigin, serviceClient } from "@/lib/server/supabase";
 import { validateCv } from "@/lib/server/cv";
 export async function POST(request: Request) {
-  if (!formsEnabled("careers"))
+  if (
+    !(await getContent()).settings.visibility.careers ||
+    !formsEnabled("careers")
+  )
     return NextResponse.json(
       { error: "Applications are not open yet." },
       { status: 503 },

@@ -1,3 +1,4 @@
+import { CampaignManager } from "../../src/components/admin/campaign-manager";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { ContentManager } from "../../src/components/admin/content-manager";
@@ -29,7 +30,9 @@ const fixture = {
   ),
 };
 createRoot(document.getElementById("root")!).render(
-  location.pathname.endsWith("login") ? (
+  location.pathname.endsWith("campaigns") ? (
+    <CampaignManager local={false} />
+  ) : location.pathname.endsWith("login") ? (
     <AdminLogin />
   ) : location.pathname.endsWith("analytics") ? (
     <AnalyticsDashboard local={false} names={{ checkmate: "Checkmate" }} />

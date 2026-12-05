@@ -57,17 +57,15 @@ test("navigation works on desktop and mobile", async ({ page, isMobile }) => {
     await page.getByRole("button", { name: "Open menu" }).click();
     await page
       .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("link", { name: "Company", exact: true })
+      .getByRole("link", { name: "Contact", exact: true })
       .click();
   } else
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "Company", exact: true })
+      .getByRole("link", { name: "Contact", exact: true })
       .click();
-  await expect(page).toHaveURL("/about");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Purpose in every product.",
-  );
+  await expect(page).toHaveURL("/contact");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 test("directory searches, combines filters and resets empty results", async ({
   page,
@@ -144,28 +142,17 @@ test("interest remains product-specific and marketing requires consent", async (
   await expect(
     interest.getByText("Please acknowledge the privacy notice"),
   ).toBeVisible();
-  const mailing = page.getByRole("form", { name: "subscribe form preview" });
-  await mailing
-    .getByLabel("Email address", { exact: true })
-    .fill("test@example.com");
-  await mailing.getByRole("button", { name: "Check details locally" }).click();
   await expect(
-    mailing.getByText("Please opt in to company marketing"),
-  ).toBeVisible();
+    page.getByRole("form", { name: "subscribe form preview" }),
+  ).toHaveCount(0);
 });
-test("invalid CV contents are rejected without uploading", async ({ page }) => {
-  await page.goto("/careers/apply");
-  const form = page.getByRole("form", { name: "careers form preview" });
-  await form.locator("input[type=file]").setInputFiles({
-    name: "cv.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("not really a PDF"),
-  });
-  await form.getByRole("button", { name: "Check details locally" }).click();
-  await expect(
-    form.getByText("The file contents do not match the selected file type."),
-  ).toBeVisible();
+test("hidden careers and company routes are locked", async ({ page }) => {
+  for (const path of ["/about", "/careers", "/careers/apply"]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+  }
 });
+
 test("core pages pass automated accessibility checks", async ({ page }) => {
   for (const path of [
     "/",

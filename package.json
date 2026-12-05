@@ -20,6 +20,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "embla-carousel-react": "8.6.0",
+    "geoip-country": "5.0.202612050442",
     "lucide-react": "1.84.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
@@ -35,6 +36,7 @@
     "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.58",
     "@tailwindcss/postcss": "4.3.5",
+    "@types/geoip-country": "5.0.0",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -47,5 +49,10 @@
     "tailwindcss": "4.3.5",
     "tsx": "^4.21",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "geoip-country": {
+      "ip-address": "10.7.7"
+    }
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { AppViewMarker } from "../audience-messages";
 import {
   useState,
   useRef,
@@ -401,6 +402,7 @@ export function ApplicationHero({ product }: { product: Product }) {
       style={{ textAlign: product.textAlign }}
     >
       <div className="application-hero-copy">
+        <AppViewMarker id={product.id} />
         <div
           className="application-kicker"
           style={
@@ -615,7 +617,11 @@ export function ApplicationShowcase({
   onDraft?: (draft: FeedbackDraft) => void;
   preview?: boolean;
 }) {
-  const sections = availableSections(product, preview);
+  const sections = availableSections(product, preview).filter(
+    (s) =>
+      (s.type !== "feedback" || settings.visibility.feedback) &&
+      (s.type !== "support" || settings.visibility.support),
+  );
   const active = sections.some((s) => s.type === section)
     ? section
     : sections[0]?.type;

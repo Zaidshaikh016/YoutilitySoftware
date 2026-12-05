@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { sendAudience } from "./audience-messages";
 import { trafficSource, forgetTrafficSource } from "@/lib/traffic-source";
 import { usePathname } from "next/navigation";
 import {
@@ -51,6 +52,11 @@ export function AnalyticsTracker({ enabled }: { enabled: boolean }) {
       );
     }
     const send = (event: object) => {
+      sendAudience({ ...event, path } as {
+        kind: "page_view" | "install_click";
+        path: string;
+        appId?: string;
+      });
       let visitorId: string | null = null;
       try {
         visitorId = visitorIdentity(localStorage);

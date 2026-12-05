@@ -36,6 +36,18 @@ export default async function Privacy() {
         Not Track where available. Counts are approximate and download clicks do
         not confirm installations.
       </p>
+      <h2>Country estimates and website messages</h2>
+      <p>
+        We estimate the country of a connection using a local IP-to-country
+        database to show relevant website announcements and aggregate country
+        statistics. This is not nationality and may be inaccurate for VPNs. Raw
+        IP addresses are not saved in analytics or sent to an external
+        geolocation service. We count visible app introductions and message
+        views under the visitor measurement preferences above. A local message
+        marker remembers which announcements this browser has already seen;
+        clearing browser storage may show them again. Country and message
+        statistics begin when these features are enabled.
+      </p>
       <h2>{settings.copy.privacyCopy2}</h2>
       <p>{settings.copy.privacyCopy3}</p>
       <h2>{settings.copy.privacyCopy4}</h2>

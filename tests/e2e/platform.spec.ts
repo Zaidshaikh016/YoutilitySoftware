@@ -84,7 +84,10 @@ test("analytics displays real response totals and handles refresh failure", asyn
     page.locator(".analytics-metric").filter({ hasText: "Unique visitors" }),
   ).toContainText("60");
   await expect(
-    page.getByRole("row").filter({ hasText: "Checkmate" }),
+    page
+      .getByRole("row")
+      .filter({ hasText: "Checkmate" })
+      .filter({ hasText: "Android" }),
   ).toContainText("Android");
   await expect(
     page.getByRole("row").filter({ hasText: "Google" }),
@@ -340,4 +343,110 @@ test("admin email code flow handles delivery, invalid codes and resend errors", 
     { action: "verify", token: "123456" },
     { action: "request" },
   ]);
+});
+
+test("message templates support targeting previews, drafts, publication and recall", async ({
+  page,
+}) => {
+  let record: Record<string, unknown> | null = null;
+  await page.route("**/api/admin/campaigns", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { items: record ? [record] : [] } });
+    const doc = route.request().postDataJSON();
+    record = {
+      id: doc.id,
+      draft: { ...doc, revision: doc.revision + 1 },
+      revision: doc.revision + 1,
+      published:
+        doc.status === "active"
+          ? doc
+          : doc.status === "recalled"
+            ? null
+            : (record?.published ?? null),
+      updated_at: new Date().toISOString(),
+    };
+    return route.fulfill({ json: { item: record } });
+  });
+  await page.route("**/api/admin/analytics", (r) =>
+    r.fulfill({ json: { messages: [] } }),
+  );
+  await page.goto("/__platform-campaigns");
+  await page.getByRole("button", { name: "Welcome", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Test announcement");
+  await page
+    .getByLabel(
+      "Countries (two-letter codes, comma separated; empty = everyone)",
+    )
+    .fill("GB");
+  await page.getByLabel("Preview country", { exact: true }).fill("US");
+  await expect(
+    page.getByText("This visitor does not match the targeting.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Preview country", { exact: true }).fill("GB");
+  await expect(
+    page.getByRole("region", { name: "Website message" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Dismiss message", exact: true })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Website message" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Show preview message" }).click();
+  await expect(
+    page.getByRole("region", { name: "Website message" }),
+  ).toBeVisible();
+  const targets = page.getByLabel(
+    "Countries (two-letter codes, comma separated; empty = everyone)",
+  );
+  await targets.press("End");
+  await targets.pressSequentially(", US");
+  await expect(targets).toHaveValue("GB, US");
+  await page.getByLabel("Preview country", { exact: true }).fill("US");
+  await expect(
+    page.getByRole("region", { name: "Website message" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Save message draft", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page
+    .getByRole("button", { name: "Publish message", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Message published");
+  await page
+    .getByRole("button", { name: "Recall message", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Recalled");
+  await page
+    .getByRole("button", { name: "Resend as new draft", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Recall message", exact: true }),
+  ).toBeDisabled();
+});
+
+test("visibility settings preview hides sections without publishing", async ({
+  page,
+}) => {
+  await page.goto("/__platform-admin");
+  await page
+    .getByRole("button", { name: "Website settings", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Careers", exact: true }),
+  ).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "About the company", exact: true }),
+  ).not.toBeChecked();
+  await page
+    .getByRole("checkbox", { name: "Stay in the loop", exact: true })
+    .check();
+  await expect(page.locator(".section-preview .footer-news")).toBeVisible();
+  await page
+    .getByRole("checkbox", { name: "Stay in the loop", exact: true })
+    .uncheck();
+  await expect(page.locator(".section-preview .footer-news")).toHaveCount(0);
 });

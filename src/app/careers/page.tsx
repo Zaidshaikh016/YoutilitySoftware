@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageIntro } from "@/components/layout";
 import { departments } from "@/lib/schemas";
@@ -10,6 +11,7 @@ export const metadata = pageMetadata(
 );
 export default async function Careers() {
   const { settings } = await getContent();
+  if (!settings.visibility.careers) notFound();
   const content = await getContent();
   const jobs = content.jobs.filter((j) => j.active);
   return (

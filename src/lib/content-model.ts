@@ -114,7 +114,17 @@ export const reviewAppearanceSchema = z.object({
   radius: z.number().min(0).max(40).nullable().default(null),
   blur: z.number().min(0).max(32).nullable().default(null),
 });
+export const visibilitySchema = z.object({
+  careers: z.boolean().default(false),
+  about: z.boolean().default(false),
+  newsletter: z.boolean().default(false),
+  feedback: z.boolean().default(true),
+  support: z.boolean().default(true),
+  footerApps: z.boolean().default(false),
+  footerCompany: z.boolean().default(false),
+});
 export const settingsSchema = z.object({
+  visibility: visibilitySchema.default(() => visibilitySchema.parse({})),
   name: z.string().min(1).default("Youtility Software Ltd"),
   logo: mediaPath.nullable().default(null),
   logoLight: mediaPath.nullable().default(null),

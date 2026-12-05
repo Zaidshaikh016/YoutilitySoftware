@@ -9,7 +9,16 @@ export async function GET() {
       { error: "Analytics are temporarily unavailable. Please retry." },
       { status: 503 },
     );
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  const extra = await admin.client.rpc("website_audience_summary");
+  if (extra.error)
+    return NextResponse.json(
+      { error: "Audience statistics unavailable" },
+      { status: 503 },
+    );
+  return NextResponse.json(
+    { ...data, ...extra.data },
+    {
+      headers: { "Cache-Control": "private, no-store" },
+    },
+  );
 }

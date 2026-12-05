@@ -3,7 +3,7 @@ import { getContent } from "@/lib/server/content-repository";
 import { siteUrl } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { applications: products } = await getContent();
+  const { applications: products, settings } = await getContent();
   return siteUrl
     ? [
         "",
@@ -18,6 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...products
           .filter((p) => p.seo.index)
           .map((p) => `/products/${p.slug}`),
-      ].map((path) => ({ url: `${siteUrl}${path}` }))
+      ]
+        .filter(
+          (path) =>
+            (path !== "/about" || settings.visibility.about) &&
+            (path !== "/careers" || settings.visibility.careers),
+        )
+        .map((path) => ({ url: `${siteUrl}${path}` }))
     : [];
 }
