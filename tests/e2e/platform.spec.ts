@@ -302,3 +302,42 @@ test("placeholder reviews are explicitly labelled in the private preview", async
     page.locator('.review-rating svg[fill="currentColor"]'),
   ).toHaveCount(5);
 });
+
+test("admin email code flow handles delivery, invalid codes and resend errors", async ({
+  page,
+}) => {
+  const requests: Record<string, string>[] = [];
+  let resendFailure = false;
+  await page.route("**/api/admin/auth", (route) => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    return route.fulfill({
+      status: body.action === "verify" ? 401 : resendFailure ? 429 : 200,
+      json:
+        body.action === "verify"
+          ? { error: "The code is invalid or expired." }
+          : resendFailure
+            ? { error: "Please wait a minute." }
+            : { ok: true },
+    });
+  });
+  await page.goto("/__platform-login");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Send sign-in code", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Code sent");
+  await page.getByLabel("One-time code", { exact: true }).fill("123456");
+  await page
+    .getByRole("button", { name: "Verify and sign in", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("invalid or expired");
+  resendFailure = true;
+  await page.getByRole("button", { name: "Resend code", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("wait a minute");
+  expect(requests).toEqual([
+    { action: "request" },
+    { action: "verify", token: "123456" },
+    { action: "request" },
+  ]);
+});

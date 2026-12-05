@@ -74,3 +74,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - Compact mobile chrome and remove duplicate install/download and demo artwork blocks.
 
 - [x] Fit-to-panel mobile, tablet and desktop admin preview sizes; remove introductory homepage artwork.
+
+- [x] Passwordless admin email code flow with Resend delivery, expiring challenges and database rate limits.

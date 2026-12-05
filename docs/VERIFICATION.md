@@ -194,3 +194,12 @@ Live verification (2026-12-05): Render deployment dep-dca90o8u01pc73cavmig is li
 Added actual width/height device presets with automatic fit scaling and active state. Removed introductory homepage screenshot. Verification pending below.
 
 Validation: lint, typecheck, production build, 28 unit/database tests and 65 browser tests passed (3 intentional skips). Device viewport dimensions, selected buttons and scaled fit were verified on desktop/mobile admin hosts.
+
+Live: Render dep-dca95268bjmc739b1uv0 at 8cd892c is live. Homepage browser check confirms zero introductory artwork images, app selector present and exactly one install badge. Live admin visual check requires sign-in; all device preview checks passed in the isolated browser suite.
+
+## Admin email OTP (2026-12-05)
+Password login replaced by request/verify steps using Supabase-generated codes sent through Resend. Bound to configured existing admin account; membership checked before delivery and after verification. Signed HttpOnly challenges expire after ten minutes; request and verification limits persist in the database. Delivery configuration and live verification pending.
+
+Validation: lint, typecheck and production build passed. All 30 unit/database tests and 67 browser tests passed (3 intentional skips), including OTP endpoint guards, challenge expiry/tampering, request/verify UI, invalid codes and resend errors. Resend account verification is pending before activation.
+
+Configuration: existing founder UUID retained; admin email changed to zaidshaikh016@gmail.com. Dedicated sending-only Resend credential saved in ignored .env.local and Render environment. Sender is Youtility Software <onboarding@resend.dev> (no custom domain verified). Live delivery verification follows deployment.

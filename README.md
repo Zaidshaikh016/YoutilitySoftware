@@ -134,3 +134,5 @@ Header and section navigation share responsive sticky offsets without gaps. Demo
 Mobile header is 56px with 44px section-tab touch targets. Homepage app download/install information appears only after selection; video heroes omit the duplicate device screenshot, retaining the dedicated screenshots gallery.
 
 Device preview update: Mobile (390 x 844), Tablet (768 x 1024) and Desktop (1200 x 800) use real iframe viewports scaled to fit the editor, with active state and dimensions shown. Unsaved edits remain live across device switches. Removed the decorative homepage screenshot between the intro and application picker.
+
+Admin sign-in uses Supabase email OTP delivered by Resend with subject Youtilitysoftware.com. Configure server-only ADMIN_OTP_EMAIL and ADMIN_OTP_USER_ID for the existing website_admins member, RESEND_API_KEY and a verified EMAIL_FROM. Request/verification limits are database-backed; codes require a signed ten-minute HttpOnly challenge and verified membership. No public registration or password input is offered.
