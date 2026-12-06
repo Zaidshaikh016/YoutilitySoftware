@@ -28,6 +28,7 @@ import { ReviewBubble } from "../explorer/application-explorer";
 import { AppIcon } from "../products";
 import { SafeImage } from "../safe-image";
 import { VisibilityEditor } from "./visibility-editor";
+import { SocialEditor } from "./social-editor";
 import { CampaignManager } from "./campaign-manager";
 import { AnalyticsDashboard } from "./analytics-dashboard";
 type RecordRow = { document: Product; revision: number; state: string };
@@ -1821,61 +1822,10 @@ export function ContentManager({
                 }
               />
             ))}
-            <h3>Social links</h3>
-            {settings.socialLinks.map((link, i) => (
-              <RepeatItem
-                key={i}
-                title={link.label || "Social link"}
-                index={i}
-                count={settings.socialLinks.length}
-                onMove={(d) =>
-                  updateSettings({
-                    socialLinks: reorder(settings.socialLinks, i, d),
-                  })
-                }
-                onRemove={() =>
-                  updateSettings({
-                    socialLinks: settings.socialLinks.filter((_, n) => n !== i),
-                  })
-                }
-              >
-                <Field
-                  label="Social label"
-                  value={link.label}
-                  onChange={(v) =>
-                    updateSettings({
-                      socialLinks: settings.socialLinks.map((l, n) =>
-                        n === i ? { ...l, label: v } : l,
-                      ),
-                    })
-                  }
-                />
-                <Field
-                  label="Social HTTPS URL"
-                  value={link.url}
-                  onChange={(v) =>
-                    updateSettings({
-                      socialLinks: settings.socialLinks.map((l, n) =>
-                        n === i ? { ...l, url: v } : l,
-                      ),
-                    })
-                  }
-                />
-              </RepeatItem>
-            ))}
-            <button
-              className="admin-inline-button"
-              onClick={() =>
-                updateSettings({
-                  socialLinks: [
-                    ...settings.socialLinks,
-                    { label: "", url: "" },
-                  ],
-                })
-              }
-            >
-              Add social link
-            </button>
+            <SocialEditor
+              links={settings.socialLinks}
+              onChange={(socialLinks) => updateSettings({ socialLinks })}
+            />
             <Field
               label="Business email"
               value={settings.businessEmail}

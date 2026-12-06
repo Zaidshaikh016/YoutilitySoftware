@@ -112,5 +112,15 @@
     "productsCopy4": "See what’s in development",
     "upcomingCopy1": "New perspectives. Everyday possibilities. Discover the ideas we’re developing into useful software.",
     "upcomingCopy2": "Features and availability are subject to development. Release dates have not yet been confirmed."
-  }
+  },
+  "socialLinks": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/zaid-shaikh-2000/"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/_zaidshaikh024/"
+    }
+  ]
 }

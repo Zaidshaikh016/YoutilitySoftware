@@ -47,6 +47,7 @@ export function VisibilityEditor({
       <label className="field">
         Preview section
         <select value={section} onChange={(e) => setSection(e.target.value)}>
+          <option value="home">Homepage — including social media</option>
           <option value="footer">Header and footer — live components</option>
           <option value="about">About — content mock</option>
           <option value="careers">Careers — content mock</option>
@@ -57,7 +58,15 @@ export function VisibilityEditor({
           ))}
         </select>
       </label>
-      {section === "footer" ? (
+      {section === "home" && applications[0] ? (
+        <LiveApplicationPreview
+          product={applications[0]}
+          settings={settings}
+          applications={applications}
+          home
+          fitViewport
+        />
+      ) : section === "footer" ? (
         <div className="section-preview">
           <SiteHeader settings={settings} />
           <SiteFooter settings={settings} applications={applications} preview />

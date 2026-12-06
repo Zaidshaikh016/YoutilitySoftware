@@ -88,3 +88,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - [ ] Add HistorAI installation links when the app is publicly released; enable launch registrations only when email collection is live.
 
 - [x] Focused screenshot carousel, mobile swipes in inline/expanded views, selected-image descriptions, viewport-fit layouts, optional haptics and explicit Expand with Fit/Fill modes.
+
+- [x] Editable social carousel below Applications, with personal LinkedIn/Instagram links and unavailable TikTok/X/GitHub states.

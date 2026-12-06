@@ -3,6 +3,7 @@ import { Reveal } from "./explorer/application-explorer";
 import { AppCard } from "./products";
 import type { Product } from "@/lib/schemas";
 import type { SiteSettings } from "@/lib/content-model";
+import { SocialCarousel } from "./social-carousel";
 export function HomeSections({
   apps,
   settings,
@@ -13,6 +14,7 @@ export function HomeSections({
   const c = settings.copy;
   return (
     <>
+      <SocialCarousel links={settings.socialLinks} />
       <section className="container section">
         <Reveal>
           <div className="section-heading">

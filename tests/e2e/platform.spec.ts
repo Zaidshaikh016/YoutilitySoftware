@@ -23,6 +23,56 @@ function styles(dir: string): string[] {
 const css = styles(`${process.env.NEXT_BUILD_DIR || ".next"}/static`).join(
   "\n",
 );
+
+test("social account settings update the shared preview and grey out cleared links", async ({
+  page,
+}) => {
+  await page.goto("/__platform-admin");
+  await page
+    .getByRole("button", { name: "Website settings", exact: true })
+    .click();
+  const editor = page.locator(".social-editor");
+  await expect(editor.getByLabel("LinkedIn profile URL")).toHaveValue(
+    "https://www.linkedin.com/in/zaid-shaikh-2000/",
+  );
+  await editor
+    .getByLabel("LinkedIn profile URL")
+    .fill("https://www.linkedin.com/company/example/");
+  await expect(
+    editor.getByRole("link", { name: /Visit LinkedIn/ }),
+  ).toHaveAttribute("href", "https://www.linkedin.com/company/example/");
+  await editor.getByLabel("LinkedIn profile URL").fill("");
+  await expect(
+    editor.getByText("Not available yet", { exact: true }),
+  ).toBeVisible();
+  await editor
+    .getByLabel("X profile URL", { exact: true })
+    .fill("https://x.com/example");
+  await editor.getByRole("button", { name: "Select X", exact: true }).click();
+  await expect(editor.getByRole("link", { name: /Visit X/ })).toHaveAttribute(
+    "href",
+    "https://x.com/example",
+  );
+  await editor
+    .getByLabel("X profile URL", { exact: true })
+    .fill("javascript:alert(1)");
+  await expect(editor.getByRole("link", { name: /Visit X/ })).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Save settings draft", exact: true })
+    .click();
+  await expect(
+    page.getByText("Settings changed in preview memory only.", { exact: true }),
+  ).toHaveCount(0);
+  await editor
+    .getByLabel("X profile URL", { exact: true })
+    .fill("https://x.com/example");
+  await page
+    .getByRole("button", { name: "Save settings draft", exact: true })
+    .click();
+  await expect(
+    page.getByText("Settings changed in preview memory only.", { exact: true }),
+  ).toBeVisible();
+});
 test.beforeEach(async ({ page }) => {
   await page.route("**/__platform-*", (r) =>
     r.fulfill({
