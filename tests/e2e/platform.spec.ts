@@ -279,9 +279,6 @@ test("admin screenshot carousel settings can be edited and saved", async ({
     .getByLabel("Screenshot aspect ratio", { exact: true })
     .selectOption("16:9");
   await page
-    .getByLabel("Show captions below screenshots", { exact: true })
-    .uncheck();
-  await page
     .getByRole("button", { name: "Save draft", exact: true })
     .first()
     .click();

@@ -44,7 +44,7 @@ test("gallery focus, keyboard navigation, image fallback and conditional links",
   await page.route("**/__component-tests", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: `<!doctype html><html lang="en"><head><title>Component tests</title><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+      body: `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Component tests</title><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
     }),
   );
   page.on("pageerror", (error) => {
@@ -55,8 +55,10 @@ test("gallery focus, keyboard navigation, image fallback and conditional links",
     page.getByRole("heading", { name: "Isolated component tests" }),
   ).toBeVisible();
   const trigger = page.getByRole("button", {
-    name: "Enlarge Portrait fixture",
+    name: "Expand selected screenshot",
   });
+  await page.getByRole("button", { name: "Select Portrait fixture" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
   await trigger.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -78,22 +80,21 @@ test("gallery focus, keyboard navigation, image fallback and conditional links",
   ).toBeVisible();
   await page.getByLabel("Store artwork", { exact: true }).check();
   const gallery = page.locator(".gallery-store");
-  await expect(gallery.locator("figcaption")).toHaveCount(0);
+  await expect(gallery.locator(".shot-details")).toContainText(
+    "Landscape fixture",
+  );
   for (const ratio of ["original", "9:16", "16:9"]) {
     await page.getByLabel("Artwork ratio", { exact: true }).selectOption(ratio);
     await expect(gallery).toHaveAttribute("data-ratio", ratio);
-    await expect(gallery.locator(".screenshot-slide img").first()).toHaveCSS(
+    await expect(gallery.locator(".shot-slide img").first()).toHaveCSS(
       "object-fit",
-      "contain",
+      "cover",
     );
-    const box = await gallery
-      .locator(".screenshot-slide > button")
-      .first()
-      .boundingBox();
+    const box = await gallery.locator(".shot-slide").first().boundingBox();
     expect(box).not.toBeNull();
     const expected =
       ratio === "original" ? 0.5 : ratio === "9:16" ? 9 / 16 : 16 / 9;
-    expect(box!.width / box!.height).toBeCloseTo(expected, 1);
+    expect(box!.width / box!.height).toBeLessThanOrEqual(expected + 0.05);
   }
   await trigger.click();
   await expect(dialog).toBeVisible();
@@ -263,4 +264,145 @@ test("portrait demos fit the viewport with controls inside on phones tablets and
       expect(c!.x + c!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
     }
   }
+});
+
+test("focused gallery swipes, synchronises fullscreen, fits viewports and gates haptics", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "vibrate", {
+      configurable: true,
+      value: () => {
+        document.documentElement.dataset.pulses = String(
+          Number(document.documentElement.dataset.pulses || 0) + 1,
+        );
+        return true;
+      },
+    });
+  });
+  await page.route("**/test-*.svg", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="600"><rect width="300" height="600" fill="#555"/></svg>',
+    }),
+  );
+  await page.route("**/__gallery-tests", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+    }),
+  );
+  await page.goto("/__gallery-tests");
+  const gallery = page.getByRole("region", {
+    name: "Product screenshots",
+    exact: true,
+  });
+  const details = gallery.locator(".shot-details");
+  await expect(details).toContainText("Portrait fixture");
+  await expect(page.locator("html")).not.toHaveAttribute("data-pulses", /.+/);
+  const session = await page.context().newCDPSession(page);
+  async function swipe(
+    locator: import("@playwright/test").Locator,
+    direction: number,
+  ) {
+    await locator.scrollIntoViewIfNeeded();
+    const b = (await locator.boundingBox())!;
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2;
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    for (let step = 1; step <= 6; step++)
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + direction * step * 20, y }],
+      });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  await swipe(gallery.locator(".shot-viewport"), -1);
+  await expect(details).toContainText("Landscape fixture");
+  await expect(page.locator("html")).toHaveAttribute("data-pulses", "1");
+  await gallery
+    .getByRole("button", { name: "Haptic feedback", exact: true })
+    .click();
+  await gallery
+    .getByRole("button", { name: "Previous screenshot", exact: true })
+    .click();
+  await expect(details).toContainText("Portrait fixture");
+  await expect(page.locator("html")).toHaveAttribute("data-pulses", "1");
+  await gallery
+    .getByRole("button", { name: "Expand selected screenshot", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await swipe(dialog.locator(".viewer-image"), -1);
+  await expect(dialog.locator(".viewer-caption")).toContainText(
+    "Landscape fixture",
+  );
+  await dialog
+    .getByRole("button", { name: "Fill screen", exact: true })
+    .click();
+  await expect(dialog.locator(".viewer-image img")).toHaveCSS(
+    "object-fit",
+    "cover",
+  );
+  await dialog.getByRole("button", { name: "Fit image", exact: true }).click();
+  await expect(dialog.locator(".viewer-image img")).toHaveCSS(
+    "object-fit",
+    "contain",
+  );
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(size);
+    const bounds = await dialog.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      height: el.getBoundingClientRect().height,
+      scroll: el.scrollHeight,
+      client: el.clientHeight,
+    }));
+    expect(bounds.width).toBeLessThanOrEqual(size.width);
+    expect(bounds.height).toBeLessThanOrEqual(size.height);
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+    await expect(
+      dialog.getByRole("button", { name: "Close screenshot" }),
+    ).toBeInViewport();
+    await expect(dialog.locator(".viewer-caption")).toBeInViewport();
+  }
+  await page.keyboard.press("Escape");
+  await expect(details).toContainText("Landscape fixture");
+  await expect(
+    gallery.getByRole("button", { name: "Expand selected screenshot" }),
+  ).toBeFocused();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gallery
+    .getByRole("button", { name: "Haptic feedback", exact: true })
+    .click();
+  await gallery
+    .getByRole("button", { name: "Previous screenshot", exact: true })
+    .click();
+  await expect(details).toContainText("Portrait fixture");
+  await expect(page.locator("html")).toHaveAttribute("data-pulses", "1");
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(size);
+    const b = (await gallery.boundingBox())!;
+    expect(b.width).toBeLessThanOrEqual(size.width);
+    expect(b.height).toBeLessThan(size.height - 100);
+  }
+  await session.detach();
 });

@@ -82,3 +82,9 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - [x] Render message previews on published app pages/homepage with real responsive viewports, inline edits, targeting and dismissal.
 
 - [x] Fullscreen and zoom controls for real-page popup previews, preserving device dimensions, draft edits and keyboard access.
+
+- [x] Publish HistorAI's branded CMS page with original listing assets, offline AI walkthrough, features and responsive admin previews.
+- [ ] Replace the current Offline AI options walkthrough with a recording that shows an actual model download being triggered and running before using it as foreground-service declaration evidence.
+- [ ] Add HistorAI installation links when the app is publicly released; enable launch registrations only when email collection is live.
+
+- [x] Focused screenshot carousel, mobile swipes in inline/expanded views, selected-image descriptions, viewport-fit layouts, optional haptics and explicit Expand with Fit/Fill modes.

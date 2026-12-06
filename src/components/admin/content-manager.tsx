@@ -701,9 +701,9 @@ export function ContentManager({
                     <h2>App-store screenshots</h2>
                     <p>
                       Upload existing promotional artwork, including text
-                      already on the image. Images are shown in full without
-                      cropping. Drag or use the arrows to browse, and click to
-                      enlarge.
+                      already on the image. Swipe to select a larger cropped
+                      preview with its title and description. Expand opens the
+                      original image, with Fit image and Fill screen options.
                     </p>
                     <Field
                       label="Screenshot presentation"
@@ -717,7 +717,7 @@ export function ContentManager({
                           },
                         })
                       }
-                      help="Choose store for a compact, edge-to-edge artwork carousel."
+                      help="Both presentations include a focused swipe carousel and selected-image details."
                     />
                     <Field
                       label="Screenshot aspect ratio"
@@ -731,20 +731,13 @@ export function ContentManager({
                           },
                         })
                       }
-                      help="Original preserves image proportions. 9:16 is portrait; 16:9 is landscape. Images are letterboxed, never cropped."
+                      help="Choose the preview crop: original proportions, 9:16 portrait or 16:9 landscape. Expanded Fit image preserves the full original."
                     />
-                    <Toggle
-                      label="Show captions below screenshots"
-                      checked={editing.screenshotGallery.showCaptions}
-                      onChange={(v) =>
-                        patch({
-                          screenshotGallery: {
-                            ...editing.screenshotGallery,
-                            showCaptions: v,
-                          },
-                        })
-                      }
-                    />
+                    <p>
+                      The selected screenshot always shows its title and
+                      description. If no description is supplied, its
+                      alternative text is used.
+                    </p>
                     <p>
                       Turn captions off when artwork contains its own headings.
                       Keep descriptive alt text for accessibility.
