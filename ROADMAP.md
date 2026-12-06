@@ -90,3 +90,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - [x] Focused screenshot carousel, mobile swipes in inline/expanded views, selected-image descriptions, viewport-fit layouts, optional haptics and explicit Expand with Fit/Fill modes.
 
 - [x] Editable social carousel below Applications, with personal LinkedIn/Instagram links and unavailable TikTok/X/GitHub states.
+
+- [x] Independent featured trailers and optional, manually played secondary walkthroughs in the public page and admin live preview.

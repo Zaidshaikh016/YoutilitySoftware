@@ -24,6 +24,61 @@ const css = styles(`${process.env.NEXT_BUILD_DIR || ".next"}/static`).join(
   "\n",
 );
 
+test("featured and secondary videos edit independently and walkthroughs load only when opened", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/__platform-admin");
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  await page
+    .getByLabel("Application video URL", { exact: true })
+    .fill("https://example.com/trailer.mp4");
+  await page
+    .getByLabel("Secondary video title", { exact: true })
+    .fill("Offline AI walkthrough");
+  await page
+    .getByLabel("Secondary video URL", { exact: true })
+    .fill("https://example.com/offline.mp4");
+  if (isMobile)
+    await page
+      .getByRole("button", { name: "Show live preview", exact: true })
+      .click();
+  const frame = page.frameLocator('iframe[title="Live application preview"]');
+  await expect(frame.locator(".app-video video")).toHaveAttribute(
+    "src",
+    "https://example.com/trailer.mp4",
+  );
+  await expect(frame.locator(".secondary-video video")).toHaveCount(0);
+  await frame.getByText("Offline AI walkthrough", { exact: true }).click();
+  await expect(frame.locator(".secondary-video video")).toHaveAttribute(
+    "src",
+    "https://example.com/offline.mp4",
+  );
+  await expect(frame.locator(".secondary-video video")).not.toHaveAttribute(
+    "autoplay",
+  );
+  await expect(
+    frame.getByRole("link", { name: /Open walkthrough video/ }),
+  ).toHaveAttribute("href", "https://example.com/offline.mp4");
+  await frame.getByText("Offline AI walkthrough", { exact: true }).click();
+  await expect(frame.locator(".secondary-video video")).toHaveCount(0);
+  await expect(frame.locator(".app-video video")).toHaveAttribute(
+    "src",
+    "https://example.com/trailer.mp4",
+  );
+  if (isMobile)
+    await page
+      .getByRole("button", { name: "Edit content", exact: true })
+      .click();
+  await page
+    .getByRole("button", { name: "Save draft", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".admin-status")).toContainText(
+    "Local preview updated in memory",
+  );
+});
+
 test("social account settings update the shared preview and grey out cleared links", async ({
   page,
 }) => {

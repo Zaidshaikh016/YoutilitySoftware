@@ -2752,3 +2752,33 @@ dialog.editor-preview.is-fullscreen:modal {
     transition: none;
   }
 }
+/* Supporting walkthroughs remain separate from the autoplay hero trailer. */
+.secondary-video {
+  width: min(100%, 640px);
+  margin: 24px auto 0;
+  border: 1px solid var(--app-border, #353535);
+  border-radius: 18px;
+  background: var(--app-card, #181818);
+  text-align: left;
+}
+.secondary-video summary {
+  cursor: pointer;
+  padding: 18px 20px;
+  font-size: 1rem;
+  font-weight: 550;
+}
+.secondary-video-content {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 0 16px 20px;
+}
+.secondary-video video {
+  display: block;
+  max-width: 100%;
+  max-height: min(560px, 65svh);
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: #000;
+}

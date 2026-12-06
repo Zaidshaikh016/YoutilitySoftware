@@ -632,6 +632,34 @@ export function ContentManager({
                       onChange={(v) => patch({ videoUrl: v || null })}
                       help="Direct HTTPS MP4 or WebM clip. Appears below Application details; autoplay tries sound, then falls back to muted playback when required by the browser."
                     />
+                    <h3>Secondary walkthrough</h3>
+                    <p>
+                      Optional supporting video below the featured trailer.
+                      Visitors expand it and press play; it does not autoplay.
+                    </p>
+                    <Field
+                      label="Secondary video title"
+                      value={editing.secondaryVideoTitle}
+                      onChange={(secondaryVideoTitle) =>
+                        patch({ secondaryVideoTitle })
+                      }
+                    />
+                    <VideoUploader
+                      key={`${editing.id}:secondary`}
+                      label="Secondary video"
+                      appId={editing.id}
+                      value={editing.secondaryVideoUrl}
+                      local={local}
+                      onChange={(secondaryVideoUrl) =>
+                        patch({ secondaryVideoUrl })
+                      }
+                    />
+                    <Field
+                      label="Secondary video URL"
+                      value={editing.secondaryVideoUrl ?? ""}
+                      onChange={(v) => patch({ secondaryVideoUrl: v || null })}
+                      help="Direct HTTPS video link, also available to copy for an app-store review. Leave empty to hide the walkthrough."
+                    />
                     <Toggle
                       label="Featured application"
                       checked={editing.featured}

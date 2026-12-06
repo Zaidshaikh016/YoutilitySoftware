@@ -12,7 +12,13 @@ import {
 export const safeUrl = z
   .string()
   .url()
-  .refine((value) => new URL(value).protocol === "https:", "Use an HTTPS URL");
+  .refine((value) => {
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Use an HTTPS URL");
 const asset = mediaPath;
 export const appSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -79,6 +85,13 @@ export const appSchema = z.object({
   shortDescription: z.string().min(1),
   installBadge: z.string().max(100).default(""),
   videoUrl: safeUrl.nullable().default(null),
+  secondaryVideoUrl: safeUrl.nullable().default(null),
+  secondaryVideoTitle: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .default("Additional walkthrough"),
   description: z.string().min(1),
   category: z.string(),
   status: z.enum([

@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { HomeHero } from "../home-hero";
 import { AppVideo } from "../app-video";
+import { SecondaryVideo } from "../secondary-video";
 import { useWebsiteCopy } from "../website-copy";
 import type { Product } from "@/lib/schemas";
 import {
@@ -438,6 +439,13 @@ export function ApplicationHero({ product }: { product: Product }) {
             key={`${product.id}:${product.videoUrl}`}
             src={product.videoUrl}
             name={product.name}
+          />
+        )}
+        {product.secondaryVideoUrl && (
+          <SecondaryVideo
+            key={`${product.id}:secondary:${product.secondaryVideoUrl}`}
+            src={product.secondaryVideoUrl}
+            title={product.secondaryVideoTitle}
           />
         )}
       </div>

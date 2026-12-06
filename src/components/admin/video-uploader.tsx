@@ -5,11 +5,13 @@ export function VideoUploader({
   value,
   local,
   onChange,
+  label = "Application video",
 }: {
   appId: string;
   value: string | null;
   local: boolean;
   onChange: (url: string | null) => void;
+  label?: string;
 }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
@@ -102,12 +104,9 @@ export function VideoUploader({
     }
   }
   return (
-    <section
-      className="admin-video-upload"
-      aria-label="Application video upload"
-    >
+    <section className="admin-video-upload" aria-label={`${label} upload`}>
       <label>
-        Upload application video
+        Upload {label.toLowerCase()}
         <input
           type="file"
           accept="video/mp4,video/webm"
@@ -139,7 +138,7 @@ export function VideoUploader({
             controls
             playsInline
             preload="metadata"
-            aria-label="Application video preview"
+            aria-label={`${label} preview`}
             style={{
               width: "100%",
               maxHeight: 420,
