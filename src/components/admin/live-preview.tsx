@@ -37,6 +37,33 @@ export function LiveApplicationPreview({
     { label: "Desktop", width: 1200, height: 800 },
   ];
   const [deviceIndex, setDeviceIndex] = useState(0);
+  const [zoom, setZoom] = useState<number | "fit">("fit");
+  const [fullscreen, setFullscreen] = useState(false);
+  const panel = useRef<HTMLDialogElement>(null);
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  function exitFullscreen() {
+    if (!panel.current?.matches(":modal")) return;
+    panel.current.close();
+    panel.current.show();
+    setFullscreen(false);
+    fullscreenButton.current?.focus();
+  }
+  function enterFullscreen() {
+    if (!panel.current) return;
+    // Promote the existing preview to the top layer without remounting its iframe.
+    panel.current.close();
+    panel.current.showModal();
+    setFullscreen(true);
+    fullscreenButton.current?.focus();
+  }
+  useEffect(() => {
+    if (!fullscreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [fullscreen]);
   const { width, height } = devices[deviceIndex];
   const viewport = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(390);
@@ -44,39 +71,119 @@ export function LiveApplicationPreview({
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setAvailableWidth(entry.contentRect.width);
-      setAvailableHeight(Math.max(240, window.innerHeight - 260));
-    });
-    const resize = () =>
-      setAvailableHeight(Math.max(240, window.innerHeight - 260));
+    const resize = () => {
+      setAvailableWidth(element.clientWidth);
+      setAvailableHeight(
+        fullscreen
+          ? element.clientHeight
+          : Math.max(240, window.innerHeight - 300),
+      );
+    };
+    const observer = new ResizeObserver(resize);
     observer.observe(element);
     window.addEventListener("resize", resize);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, []);
-  const scale = Math.min(
+  }, [fullscreen]);
+  const fitScale = Math.min(
     1,
     availableWidth / width,
-    fitViewport ? availableHeight / height : 1,
+    fitViewport || fullscreen ? availableHeight / height : 1,
   );
+  const scale = zoom === "fit" ? fitScale : zoom / 100;
+  const changeZoom = (delta: number) =>
+    setZoom(
+      Math.max(25, Math.min(200, Math.round((scale * 100) / 25) * 25 + delta)),
+    );
   const [body, setBody] = useState<HTMLElement | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
-    <div className="editor-preview">
+    <dialog
+      open
+      ref={panel}
+      className={`editor-preview${fullscreen ? " is-fullscreen" : ""}`}
+      aria-label="Live website preview"
+      aria-modal={fullscreen || undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        exitFullscreen();
+      }}
+    >
       <div className="editor-preview-controls">
         <span className="category">Live website preview</span>
         {devices.map((device, index) => (
           <button
             key={device.label}
+            type="button"
             onClick={() => setDeviceIndex(index)}
             aria-pressed={deviceIndex === index}
           >
             {device.label}
           </button>
         ))}
+        <button
+          ref={fullscreenButton}
+          type="button"
+          onClick={fullscreen ? exitFullscreen : enterFullscreen}
+        >
+          {fullscreen ? "Exit fullscreen" : "Fullscreen"}
+        </button>
+        <div
+          className="preview-zoom-controls"
+          role="group"
+          aria-label="Preview zoom"
+        >
+          <button
+            type="button"
+            aria-label="Zoom out"
+            disabled={scale <= 0.25}
+            onClick={() => changeZoom(-25)}
+          >
+            −
+          </button>
+          <select
+            aria-label="Preview zoom"
+            value={zoom}
+            onChange={(event) =>
+              setZoom(
+                event.target.value === "fit"
+                  ? "fit"
+                  : Number(event.target.value),
+              )
+            }
+          >
+            <option value="fit">Fit to screen</option>
+            {[25, 50, 75, 100, 125, 150, 175, 200].map((value) => (
+              <option key={value} value={value}>
+                {value}%
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            disabled={scale >= 2}
+            onClick={() => changeZoom(25)}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            aria-pressed={zoom === "fit"}
+            onClick={() => setZoom("fit")}
+          >
+            Fit to screen
+          </button>
+          <button
+            type="button"
+            aria-pressed={zoom === 100}
+            onClick={() => setZoom(100)}
+          >
+            100%
+          </button>
+        </div>
       </div>
       <p className="muted">
         Unsaved edits update here immediately. Navigation stays in this preview;
@@ -86,7 +193,14 @@ export function LiveApplicationPreview({
         {devices[deviceIndex].label} · {width} × {height} ·{" "}
         {Math.round(scale * 100)}% scale
       </p>
-      <div className="preview-viewport" ref={viewport}>
+      <div
+        className="preview-viewport"
+        ref={viewport}
+        style={fullscreen ? undefined : { maxHeight: availableHeight }}
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable website preview"
+      >
         <div
           className="preview-device"
           style={{ width: width * scale, height: height * scale }}
@@ -107,6 +221,15 @@ export function LiveApplicationPreview({
             onLoad={() => {
               const doc = frame.current?.contentDocument;
               if (!doc) return;
+              doc.addEventListener("keydown", (event) => {
+                if (
+                  event.key === "Escape" &&
+                  panel.current?.matches(":modal")
+                ) {
+                  event.preventDefault();
+                  exitFullscreen();
+                }
+              });
               doc.addEventListener(
                 "click",
                 (event) => {
@@ -173,6 +296,6 @@ export function LiveApplicationPreview({
             body,
           )}
       </div>
-    </div>
+    </dialog>
   );
 }

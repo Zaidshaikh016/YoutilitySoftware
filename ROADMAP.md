@@ -80,3 +80,5 @@ Final light/dark corporate and product logos; actual screenshots and promotional
 - [x] Audience analytics, visitor messages and website section visibility controls implemented; see verification notes for rollout checks.
 
 - [x] Render message previews on published app pages/homepage with real responsive viewports, inline edits, targeting and dismissal.
+
+- [x] Fullscreen and zoom controls for real-page popup previews, preserving device dimensions, draft edits and keyboard access.

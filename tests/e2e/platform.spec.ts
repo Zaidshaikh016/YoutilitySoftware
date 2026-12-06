@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/__platform-*", (r) =>
     r.fulfill({
       contentType: "text/html",
-      body: `<!doctype html><html lang="en"><head><title>Isolated platform test</title><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+      body: `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Isolated platform test</title><style>${css}</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
     }),
   );
 });
@@ -218,9 +218,14 @@ for (const name of [
 }
 test("website preview includes public chrome and responsive viewport controls", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/__platform-admin");
   await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  if (isMobile)
+    await page
+      .getByRole("button", { name: "Show live preview", exact: true })
+      .click();
   const frame = page.frameLocator('iframe[title="Live application preview"]');
   await expect(frame.locator(".site-header")).toBeVisible();
   await expect(frame.locator(".site-footer")).toHaveCount(1);
@@ -573,4 +578,172 @@ test("popup preview uses real app pages at all device sizes and keeps placement 
     frame.getByRole("region", { name: "Website message" }),
   ).toBeVisible();
   expect(measurements).toEqual([]);
+});
+
+test("popup preview fullscreen and zoom preserve device layouts, draft edits and keyboard access", async ({
+  page,
+}) => {
+  await page.route("**/api/admin/campaigns", (r) =>
+    r.fulfill({ json: { items: [] } }),
+  );
+  await page.route("**/api/admin/analytics", (r) =>
+    r.fulfill({ json: { messages: [] } }),
+  );
+  await page.goto("/__platform-campaigns");
+  await page.getByRole("button", { name: "Welcome", exact: true }).click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Keep my unsaved message");
+  const iframe = page.locator('iframe[title="Live application preview"]');
+  const frame = page.frameLocator('iframe[title="Live application preview"]');
+  const panel = page.getByRole("dialog", {
+    name: "Live website preview",
+    exact: true,
+  });
+  const viewport = panel.getByRole("region", {
+    name: "Scrollable website preview",
+    exact: true,
+  });
+  const zoom = panel.getByRole("combobox", {
+    name: "Preview zoom",
+    exact: true,
+  });
+  const popup = frame.getByRole("region", { name: "Website message" });
+  await expect(popup.getByRole("heading")).toHaveText(
+    "Keep my unsaved message",
+  );
+  // DOM identity and scroll survive promotion to the full-window modal.
+  await iframe.evaluate((el: HTMLIFrameElement) => {
+    el.dataset.identity = "original";
+    el.contentDocument!.documentElement.dataset.identity = "original";
+    el.contentWindow!.scrollTo(0, 400);
+  });
+  await panel.getByRole("button", { name: "Fullscreen", exact: true }).click();
+  await expect(panel).toHaveAttribute("aria-modal", "true");
+  await expect
+    .poll(() => panel.evaluate((el) => el.matches(":modal")))
+    .toBe(true);
+  const bounds = await panel.boundingBox();
+  expect(bounds!.x).toBe(0);
+  expect(bounds!.y).toBe(0);
+  expect(bounds!.width).toBe(page.viewportSize()!.width);
+  expect(bounds!.height).toBe(page.viewportSize()!.height);
+  await expect(iframe).toHaveAttribute("data-identity", "original");
+  expect(
+    await iframe.evaluate(
+      (el: HTMLIFrameElement) =>
+        el.contentDocument!.documentElement.dataset.identity,
+    ),
+  ).toBe("original");
+  expect(
+    await iframe.evaluate((el: HTMLIFrameElement) => el.contentWindow!.scrollY),
+  ).toBe(400);
+  for (const [device, width, height] of [
+    ["Mobile", 390, 844],
+    ["Tablet", 768, 1024],
+    ["Desktop", 1200, 800],
+  ] as const) {
+    await panel.getByRole("button", { name: device, exact: true }).click();
+    await panel
+      .getByRole("button", { name: "Fit to screen", exact: true })
+      .click();
+    await expect
+      .poll(async () => {
+        const deviceBox = await panel.locator(".preview-device").boundingBox();
+        const viewBox = await viewport.boundingBox();
+        return (
+          deviceBox!.width <= viewBox!.width + 1 &&
+          deviceBox!.height <= viewBox!.height + 1
+        );
+      })
+      .toBe(true);
+    await panel.getByRole("button", { name: "100%", exact: true }).click();
+    await expect(zoom).toHaveValue("100");
+    await expect
+      .poll(() =>
+        iframe.evaluate((el: HTMLIFrameElement) => ({
+          width: el.contentWindow!.innerWidth,
+          height: el.contentWindow!.innerHeight,
+        })),
+      )
+      .toEqual({ width, height });
+    await expect
+      .poll(async () => Math.round((await iframe.boundingBox())!.width))
+      .toBe(width);
+    await panel.getByRole("button", { name: "Zoom in", exact: true }).click();
+    await expect(zoom).toHaveValue("125");
+    await expect
+      .poll(async () => Math.round((await iframe.boundingBox())!.width))
+      .toBe(Math.round(width * 1.25));
+    await panel.getByRole("button", { name: "Zoom out", exact: true }).click();
+    await expect(zoom).toHaveValue("100");
+    await zoom.selectOption("200");
+    await expect(
+      panel.getByRole("button", { name: "Zoom in", exact: true }),
+    ).toBeDisabled();
+    const pan = await viewport.evaluate((el) => {
+      el.scrollTo(el.scrollWidth, el.scrollHeight);
+      return {
+        x: el.scrollLeft,
+        y: el.scrollTop,
+        maxX: el.scrollWidth - el.clientWidth,
+        maxY: el.scrollHeight - el.clientHeight,
+      };
+    });
+    expect(pan.x).toBe(pan.maxX);
+    expect(pan.y).toBe(pan.maxY);
+    expect(pan.y).toBeGreaterThan(0);
+    await panel
+      .getByRole("button", { name: "Exit fullscreen", exact: true })
+      .focus();
+    await expect(
+      panel.getByRole("button", { name: "Exit fullscreen", exact: true }),
+    ).toBeInViewport();
+  }
+  await zoom.selectOption("25");
+  await expect(
+    panel.getByRole("button", { name: "Zoom out", exact: true }),
+  ).toBeDisabled();
+  await panel
+    .getByRole("button", { name: "Fit to screen", exact: true })
+    .click();
+  const originalViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect
+    .poll(async () => {
+      const deviceBox = await panel.locator(".preview-device").boundingBox();
+      const viewBox = await viewport.boundingBox();
+      return (
+        deviceBox!.width <= viewBox!.width + 1 &&
+        deviceBox!.height <= viewBox!.height + 1
+      );
+    })
+    .toBe(true);
+  await expect(
+    panel.getByRole("button", { name: "Exit fullscreen", exact: true }),
+  ).toBeInViewport();
+  await page.setViewportSize(originalViewport);
+  // Escape also works when focus is inside the app iframe.
+  await popup
+    .getByRole("button", { name: "Dismiss message", exact: true })
+    .focus();
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toHaveAttribute("aria-modal", "true");
+  await expect(
+    panel.getByRole("button", { name: "Fullscreen", exact: true }),
+  ).toBeFocused();
+  await expect(popup.getByRole("heading")).toHaveText(
+    "Keep my unsaved message",
+  );
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+    "Keep my unsaved message",
+  );
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
+  await panel.getByRole("button", { name: "Fullscreen", exact: true }).click();
+  await panel
+    .getByRole("button", { name: "Exit fullscreen", exact: true })
+    .click();
+  await expect(panel).toBeVisible();
 });

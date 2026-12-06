@@ -2261,3 +2261,70 @@ body {
   max-height: none;
   overflow: visible;
 }
+dialog.editor-preview {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+.preview-zoom-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex-basis: 100%;
+}
+.preview-zoom-controls select {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  font-size: 0.8rem;
+}
+.preview-zoom-controls button[aria-label] {
+  min-width: 44px;
+  font-size: 1.1rem;
+}
+.editor-preview .preview-viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.preview-device {
+  overflow: hidden;
+}
+dialog.editor-preview.is-fullscreen:modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.editor-preview.is-fullscreen .editor-preview-controls {
+  position: static;
+  flex: none;
+}
+.editor-preview.is-fullscreen > .muted {
+  display: none;
+}
+.editor-preview.is-fullscreen .preview-size {
+  flex: none;
+  margin-block: 8px;
+}
+.editor-preview.is-fullscreen .preview-viewport {
+  flex: 1;
+  min-height: 0;
+}
+.editor-preview::backdrop {
+  background: #080808;
+}
