@@ -270,3 +270,7 @@ Added backward-compatible secondaryVideoUrl/title fields to application JSON val
 The owner-supplied historai-trailer.mp4 is 34.09 seconds, H.264/yuv420p at 1080x1430 and 30fps, with stereo AAC audio. Remuxed without re-encoding, removed editing metadata and moved the MP4 index to the front; full decode passed. Existing offline AI walkthrough is retained at its original public URL. Validation and live publication checks follow.
 
 Validation: production webpack build, lint, typecheck and all 33 unit/database tests passed. Full desktop/mobile browser suite: 86 passed, four intentional skips. New coverage verifies independent featured/secondary editing, lazy manual playback, collapse cleanup and URL validation. Fixed safeUrl refinement to return a validation error for malformed URLs instead of throwing. Prepared trailer uploaded via authenticated admin UI; Supabase returned HTTP 206 video/mp4 byte ranges for the 21,614,201-byte asset. Live publication follows.
+
+## Checkmate Command Centre sign-in (2026-12-29)
+
+The shared footer opens `/sign-in` in the same tab. The server redirects to the existing HTTPS console without forwarding query parameters or collecting staff credentials. Website lint, typecheck, production build and 33 unit/database tests passed. Five focused Playwright checks passed, with one duplicate viewport matrix intentionally skipped. A fresh browser reached Checkmate's sign-in form; authenticated operations were not tested.

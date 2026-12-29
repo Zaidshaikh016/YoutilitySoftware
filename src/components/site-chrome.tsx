@@ -97,10 +97,17 @@ export function SiteFooter({
           <span>
             © {new Date().getFullYear()} {settings.name}
           </span>
-          <nav aria-label="Legal">
+          <nav aria-label="Legal and staff access">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/legal">Legal</Link>
+            <a
+              href="/sign-in"
+              aria-label="Sign in to Checkmate Command Centre"
+              rel="nofollow noreferrer"
+            >
+              Sign in
+            </a>
           </nav>
           <span>{settings.copy.footerNote}</span>
         </div>

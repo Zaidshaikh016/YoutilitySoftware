@@ -2,6 +2,8 @@
 
 ## Implemented locally
 
+The shared footer links to Checkmate staff sign-in through `/sign-in`. The local Youtility simulator is not a public destination.
+
 Interactive themed explorer, persistent switcher, per-app feedback drafts, continuous/tabs renderer, genuine-review wall, visual editor and shared responsive preview; content/media/admin/form/scanner/retention server routes; Supabase migrations and isolated database authorization tests. See README and verification report.
 
 ## Requires approved infrastructure

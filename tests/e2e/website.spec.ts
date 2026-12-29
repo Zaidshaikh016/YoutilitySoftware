@@ -51,6 +51,24 @@ test("homepage, carousel and responsive layout", async ({ page }) => {
     ),
   ).toBe(true);
 });
+test("footer sign-in opens the hosted Checkmate Command Centre", async ({
+  page,
+}) => {
+  const centre = "https://checkmate-command-centre.vercel.app/";
+  await page.route(centre, (route) => route.fulfill({ body: "Command Centre" }));
+  await page.goto("/");
+  const link = page.getByRole("contentinfo").getByRole("link", {
+    name: "Sign in to Checkmate Command Centre",
+  });
+  await expect(link).toHaveAttribute("href", "/sign-in");
+  await link.click();
+  await expect(page).toHaveURL(centre);
+  const redirect = await page.request.get("/sign-in?source=footer", {
+    maxRedirects: 0,
+  });
+  expect(redirect.status()).toBe(302);
+  expect(redirect.headers().location).toBe(centre);
+});
 test("navigation works on desktop and mobile", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) {

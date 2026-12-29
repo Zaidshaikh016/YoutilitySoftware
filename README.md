@@ -23,6 +23,7 @@ For production mode, stop development, run `npm run build`, then `npm start`. Do
 
 ## Implemented experience
 
+- **Sign in** in the public footer opens `/sign-in`, a fixed redirect to the hosted Checkmate Command Centre. Bookmark `https://youtilitysoftware.com/sign-in` on mobile or desktop. Staff sign-in and email verification stay on the console; the website editor at `/admin` is separate. Console updates require a web deployment, not a new APK.
 - One selected application drives the swipeable carousel, arrows, keyboard selection, URL, theme, logo, artwork, content, installation links, reviews and per-application feedback. The expandable floating switcher appears while exploring the selected product and preserves local feedback drafts when switching.
 - Each application supports solid, gradient or image backgrounds, focal points, overlays, typography colours, card/button tokens, spacing and logo sizing. Continuous scrolling is the default; editable section order/visibility and keyboard-accessible tabs use the same renderer.
 - Reviews are original-text speech bubbles with rating, username and optional attribution. Only matching, approved, published and featured reviews appear, capped at six. **No customer reviews are seeded.** Motion respects reduced motion; content remains available without animation.

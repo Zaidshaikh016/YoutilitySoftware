@@ -727,6 +727,7 @@ select:focus-visible {
 }
 .footer-bottom nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 25px;
 }
 .page-intro {
